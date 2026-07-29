@@ -1,0 +1,121 @@
+{
+    "dependencies": "assist_core;assist_ts",
+    "module": "dsl_plugins",
+    "sources": {
+        "src/assist/dsl/parser/DSL_PluginsParser.cpp": {
+            "file_hash": "6bf06766c4fd7824",
+            "include_path": "assist/dsl/parser/DSL_PluginsParser.cpp"
+        },
+        "src/assist/dsl/parser/DSL_PluginsParser.h": {
+            "classes": {
+                "PluginsParser": {
+                    "bases": [
+                        "BaseDSLParser"
+                    ],
+                    "methods": [
+                        "bool write_dsl(std::ostream& os,const ast::AstElement * ,unsigned indent) override",
+                        "bool read_dsl(ast::AstElement * elmt) override",
+                        "bool parsePluginList(TSNode node, ast::AstSectionElement * section)",
+                        "bool parsePlugin(TSNode node, ast::AstSectionElement * section)"
+                    ],
+                    "namespace": "assist::dsl"
+                }
+            },
+            "file_hash": "d36c82fa43ab3c2e",
+            "include_path": "assist/dsl/parser/DSL_PluginsParser.h"
+        },
+        "src/assist/dsl/parser/DSL_plugins.cpp": {
+            "file_hash": "ec6735d8869a3120",
+            "include_path": "assist/dsl/parser/DSL_plugins.cpp"
+        },
+        "src/assist/dsl/parser/DSL_plugins.h": {
+            "classes": {
+                "DSL_plugins": {
+                    "bases": [
+                        "BaseDSLParser"
+                    ],
+                    "methods": [
+                        "bool write_dsl(std::ostream& os,const ast::AstElement * ,unsigned indent) override",
+                        "bool read_dsl(ast::AstElement * elmt) override",
+                        "bool parsePluginList(TSNode node, ast::AstSectionElement * section)",
+                        "bool parsePlugin(TSNode node, ast::AstSectionElement * section)"
+                    ],
+                    "namespace": "assist::dsl"
+                }
+            },
+            "file_hash": "437e5e13a028ac6c",
+            "include_path": "assist/dsl/parser/DSL_plugins.h"
+        },
+        "src/assist/dsl/parser/PluginsParser.cpp": {
+            "file_hash": "b375aedf2ae6cb0e",
+            "include_path": "assist/dsl/parser/PluginsParser.cpp"
+        },
+        "src/assist/dsl/parser/PluginsParser.h": {
+            "classes": {
+                "PluginsParser": {
+                    "bases": [
+                        "BaseDSLParser"
+                    ],
+                    "methods": [
+                        "bool write(std::ostream& ,const ast::AstElement * ) override",
+                        "bool doParse(ast::AstElement * ast) override",
+                        "bool parsePluginList(TSNode node, ast::AstElement * ast_root)",
+                        "bool parsePlugin(TSNode node, ast::AstElement * ast_root)"
+                    ],
+                    "namespace": "assist::dsl"
+                }
+            },
+            "file_hash": "5da0edb906871da9",
+            "include_path": "assist/dsl/parser/PluginsParser.h"
+        },
+        "src/src/assist/dsl/parser/PluginsParser.cpp": {
+            "file_hash": "eddd1c6b167620ac",
+            "include_path": "src/assist/dsl/parser/PluginsParser.cpp"
+        },
+        "src/src/assist/dsl/parser/PluginsParser.h": {
+            "classes": {
+                "PluginsParser": {
+                    "bases": [
+                        "BaseDSLParser"
+                    ],
+                    "methods": [
+                        "bool doParse(ast::AstElement * ast) override",
+                        "bool parsePluginList(TSNode node, ast::AstElement * ast_root)",
+                        "bool parsePlugin(TSNode node, ast::AstElement * ast_root)"
+                    ],
+                    "namespace": "assist::dsl"
+                }
+            },
+            "file_hash": "3d0f8300ff45fd81",
+            "include_path": "src/assist/dsl/parser/PluginsParser.h"
+        },
+        "src/tree_sitter/parser.h": {
+            "classes": {
+                "TSLanguage": {
+                    "members": {
+                        "alias_count": "uint32_t",
+                        "external_scanner": "struct {\n    const bool *states;\n    const TSSymbol *symbol_map;\n    void *(*create)(void);\n    void (*destroy)(void *);\n    bool (*scan)(void *, TSLexer *, const bool *symbol_whitelist);\n    unsigned (*serialize)(void *, char *);\n    void (*deserialize)(void *, const char *, unsigned);\n  }",
+                        "external_token_count": "uint32_t",
+                        "field_count": "uint32_t",
+                        "keyword_capture_token": "TSSymbol",
+                        "large_state_count": "uint32_t",
+                        "max_alias_sequence_length": "uint16_t",
+                        "production_id_count": "uint32_t",
+                        "state_count": "uint32_t",
+                        "symbol_count": "uint32_t",
+                        "token_count": "uint32_t",
+                        "version": "uint32_t"
+                    }
+                },
+                "TSLexer": {
+                    "members": {
+                        "lookahead": "int32_t",
+                        "result_symbol": "TSSymbol"
+                    }
+                }
+            },
+            "file_hash": "2db460936569b86b",
+            "include_path": "tree_sitter/parser.h"
+        }
+    }
+}

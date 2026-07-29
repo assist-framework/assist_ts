@@ -1,0 +1,174 @@
+{
+    "dependencies": "assist_core;assist_ts;dsl_plugins;dsl_assist",
+    "module": "dsl_section",
+    "sources": {
+        "src/assist/dsl/BlockDSL.cpp": {
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": " BlockDSL ",
+                            "params": []
+                        }
+                    ]
+                }
+            },
+            "file_hash": "5e8efba9ff1f835a",
+            "include_path": "assist/dsl/BlockDSL.cpp"
+        },
+        "src/assist/dsl/BlockDSL.h": {
+            "classes": {
+                "BlockDSL": {
+                    "bases": [
+                        "core::BlockNode"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "d_dsl(_init(\"dsl\",\"dsl text\"))"
+                            ]
+                        }
+                    ],
+                    "description": "Domain Specific Language",
+                    "members": {
+                        "d_dsl": "Params<std::string>"
+                    },
+                    "methods": [
+                        "char * getDescription()",
+                        "BlockDSL()",
+                        "void init() override"
+                    ],
+                    "namespace": "assist::dsl"
+                }
+            },
+            "file_hash": "4cd399df4bf22a40",
+            "include_path": "assist/dsl/BlockDSL.h"
+        },
+        "src/assist/dsl/SectionParser.cpp": {
+            "file_hash": "4cb89b6d712898bb",
+            "include_path": "assist/dsl/SectionParser.cpp"
+        },
+        "src/assist/dsl/SectionParser.h": {
+            "classes": {
+                "SectionParser": {
+                    "bases": [
+                        "BaseDSLParser"
+                    ],
+                    "methods": [
+                        "bool doParse(ast::AstElement * ast_root) override",
+                        "bool parseSection(TSNode node, ast::AstElement * ast_root)",
+                        "bool parse_assist_section(const std::string & section_name,const std::string & content,ast::AstElement * ast_root)"
+                    ],
+                    "namespace": "assist::dsl"
+                }
+            },
+            "file_hash": "80bee784af4e1d3a",
+            "include_path": "assist/dsl/SectionParser.h"
+        },
+        "src/assist/dsl/parser/DSL_SectionParser.cpp": {
+            "file_hash": "26a40288c03cce00",
+            "include_path": "assist/dsl/parser/DSL_SectionParser.cpp"
+        },
+        "src/assist/dsl/parser/DSL_SectionParser.h": {
+            "classes": {
+                "SectionParser": {
+                    "bases": [
+                        "BaseDSLParser",
+                        "ast::AstParser"
+                    ],
+                    "methods": [
+                        "char * parser_name()",
+                        "char * parser_ext()",
+                        "char * getName() const override",
+                        "bool read(std::istream& in,ast::AstElement * elmt) override",
+                        "bool read_dsl(ast::AstElement * elmt) override",
+                        "bool parseSection(TSNode node, const char * source, ast::AstRootElement * root)",
+                        "bool write(std::ostream& ss,const ast::AstElement * elmt,unsigned indent) override",
+                        "bool write_dsl(std::ostream& os,const ast::AstElement * elmt,unsigned indent) override"
+                    ],
+                    "namespace": "assist::dsl"
+                }
+            },
+            "file_hash": "e1650669d1fdbb9d",
+            "include_path": "assist/dsl/parser/DSL_SectionParser.h"
+        },
+        "src/assist/dsl/parser/DSL_section.cpp": {
+            "file_hash": "35ab5573afc57b23",
+            "include_path": "assist/dsl/parser/DSL_section.cpp"
+        },
+        "src/assist/dsl/parser/DSL_section.h": {
+            "classes": {
+                "DSL_section": {
+                    "bases": [
+                        "BaseDSLParser",
+                        "ast::AstParser"
+                    ],
+                    "methods": [
+                        "char * parser_name()",
+                        "char * parser_ext()",
+                        "char * getName() const override",
+                        "bool read(std::istream& in,ast::AstElement * elmt) override",
+                        "bool read_dsl(ast::AstElement * elmt) override",
+                        "bool parseSection(TSNode node, const char * source, ast::AstRootElement * root)",
+                        "bool write(std::ostream& ss,const ast::AstElement * elmt,unsigned indent) override",
+                        "bool write_dsl(std::ostream& os,const ast::AstElement * elmt,unsigned indent) override"
+                    ],
+                    "namespace": "assist::dsl"
+                }
+            },
+            "file_hash": "9a50c5ffd66648a6",
+            "include_path": "assist/dsl/parser/DSL_section.h"
+        },
+        "src/assist/dsl/parser/SectionParser.cpp": {
+            "file_hash": "7cd7e956f3ba3437",
+            "include_path": "assist/dsl/parser/SectionParser.cpp"
+        },
+        "src/assist/dsl/parser/SectionParser.h": {
+            "classes": {
+                "SectionParser": {
+                    "bases": [
+                        "BaseDSLParser"
+                    ],
+                    "methods": [
+                        "bool write(std::ostream& os,const ast::AstElement * elmt) override",
+                        "bool doParse(ast::AstElement * ast_root) override",
+                        "bool parseSection(TSNode node, ast::AstElement * ast_root)",
+                        "bool parse_assist_section(const std::string & section_name,const std::string & content,ast::AstElement * ast_root)"
+                    ],
+                    "namespace": "assist::dsl"
+                }
+            },
+            "file_hash": "9fd125b831f1a713",
+            "include_path": "assist/dsl/parser/SectionParser.h"
+        },
+        "src/tree_sitter/parser.h": {
+            "classes": {
+                "TSLanguage": {
+                    "members": {
+                        "alias_count": "uint32_t",
+                        "external_scanner": "struct {\n    const bool *states;\n    const TSSymbol *symbol_map;\n    void *(*create)(void);\n    void (*destroy)(void *);\n    bool (*scan)(void *, TSLexer *, const bool *symbol_whitelist);\n    unsigned (*serialize)(void *, char *);\n    void (*deserialize)(void *, const char *, unsigned);\n  }",
+                        "external_token_count": "uint32_t",
+                        "field_count": "uint32_t",
+                        "keyword_capture_token": "TSSymbol",
+                        "large_state_count": "uint32_t",
+                        "max_alias_sequence_length": "uint16_t",
+                        "production_id_count": "uint32_t",
+                        "state_count": "uint32_t",
+                        "symbol_count": "uint32_t",
+                        "token_count": "uint32_t",
+                        "version": "uint32_t"
+                    }
+                },
+                "TSLexer": {
+                    "members": {
+                        "lookahead": "int32_t",
+                        "result_symbol": "TSSymbol"
+                    }
+                }
+            },
+            "file_hash": "2db460936569b86b",
+            "include_path": "tree_sitter/parser.h"
+        }
+    }
+}

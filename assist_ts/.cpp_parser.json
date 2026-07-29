@@ -1,0 +1,1164 @@
+{
+    "dependencies": "assist_core;assist_ast;tree_sitter",
+    "module": "assist_ts",
+    "sources": {
+        "src/assist/ASTVisitor.h": {
+            "classes": {
+                "ASTVisitor": {
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "source(src)",
+                                "j(out)",
+                                "filePath(file)",
+                                "currentModule(mod)"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "classStack": "std::vector<std::string>",
+                        "currentModule": "std::string",
+                        "filePath": "std::string",
+                        "namespaceStack": "std::vector<std::string>",
+                        "source": "std::string"
+                    },
+                    "methods": [
+                        "ASTVisitor(const std::string& src, json& out, const std::string& file,const std::string& mod)",
+                        "void traverse(TSNode node)",
+                        "void pushNamespace(const std::string& ns)",
+                        "void popNamespace()",
+                        "std::string currentNamespace() const",
+                        "void pushClass(const std::string& cls)",
+                        "void popClass()",
+                        "std::string currentClass() const",
+                        "std::string getInternalClassPath()",
+                        "std::string nodeText(TSNode node, const std::string& source)",
+                        "std::string cleanBase(const std::string& base)",
+                        "std::string cleanInitializer(const std::string& line)",
+                        "void visitChildren(TSNode node)",
+                        "bool isError(TSNode node)",
+                        "void handleError(TSNode node)",
+                        "void handleNamespace(TSNode node)",
+                        "void handleClass(TSNode node)",
+                        "void handleBaseClass(TSNode node)",
+                        "void handleFieldDeclaration(TSNode node)",
+                        "void handleFunction(TSNode node)",
+                        "bool isConstructor(TSNode node)",
+                        "std::string extractSignature(TSNode node)",
+                        "bool isBaseInitializer(TSNode node)",
+                        "void handleConstructor(TSNode node)",
+                        "size_t findMatchingParen(const std::string& text, size_t start)",
+                        "std::vector<std::string> splitParams(const std::string& s)",
+                        "size_t findMatchingAngle(const std::string& text, size_t start)",
+                        "void handleFactoryAdd(TSNode node)"
+                    ]
+                }
+            },
+            "factories": {
+                "callTextClean.find(\"": {
+                    "": []
+                }
+            },
+            "file_hash": "b353289bdc57db87",
+            "include_path": "assist/ASTVisitor.h"
+        },
+        "src/assist/AssistDSLLoader.cpp": {
+            "classes": {
+                "AssistParser": {
+                    "methods": [
+                        "void parse(core::BaseNodeContext * ctx,const char *source)",
+                        "std::string text(TSNode node)",
+                        "TSNode field(TSNode node,const char *name)",
+                        "std::vector<std::string> parseReference(TSNode node)",
+                        "void parseRoot(TSNode node)",
+                        "void parseEntry(TSNode node)",
+                        "void parseNodeArguments(core::BaseNode::SPtr node_src,TSNode node)",
+                        "void parseNode(TSNode node)",
+                        "void parseBloc(TSNode node)",
+                        "void parseConnection(TSNode node)"
+                    ],
+                    "namespace": "assist::dsl"
+                }
+            },
+            "file_hash": "f71856677b945a63",
+            "include_path": "assist/AssistDSLLoader.cpp"
+        },
+        "src/assist/AssistDSLLoader.h": {
+            "classes": {
+                "AssistDSLLoader": {
+                    "bases": [
+                        "treeio::TreeIOParser"
+                    ],
+                    "methods": [
+                        "RootTreeElement::SPtr parse(std::istream& in)",
+                        "bool write(std::ostream& ss,const RootTreeElement * elmt)"
+                    ],
+                    "namespace": "assist::treeio"
+                }
+            },
+            "file_hash": "25c2ff55d619f066",
+            "include_path": "assist/AssistDSLLoader.h"
+        },
+        "src/assist/dsl/AssistASTExpression.h": {
+            "classes": {
+                "BoolValue": {
+                    "bases": [
+                        "Value"
+                    ],
+                    "members": {
+                        "value": "bool"
+                    },
+                    "namespace": "assist::dsl"
+                },
+                "CallContext": {
+                    "members": {
+                        "arguments": "std::vector<ValuePtr>",
+                        "properties": "std::unordered_map<std::string,ValuePtr>"
+                    },
+                    "methods": [
+                        "std::shared_ptr<T> arg(size_t i) const",
+                        "std::shared_ptr<T> property(const std::string& name) const",
+                        "bool hasProperty(const std::string& n) const"
+                    ],
+                    "namespace": "assist::dsl"
+                },
+                "DoubleValue": {
+                    "bases": [
+                        "Value"
+                    ],
+                    "members": {
+                        "value": "double"
+                    },
+                    "namespace": "assist::dsl"
+                },
+                "Environment": {
+                    "members": {
+                        "variables": "std::unordered_map<std::string,ValuePtr>"
+                    },
+                    "namespace": "assist::dsl"
+                },
+                "Function": {
+                    "methods": [
+                        "~Function()"
+                    ],
+                    "namespace": "assist::dsl"
+                },
+                "IntValue": {
+                    "bases": [
+                        "Value"
+                    ],
+                    "members": {
+                        "value": "int"
+                    },
+                    "namespace": "assist::dsl"
+                },
+                "Registry": {
+                    "members": {
+                        "functions": "std::unordered_map<std::string,std::shared_ptr<Function> >"
+                    },
+                    "methods": [
+                        "void registerFunction(\n        std::string name,\n        std::shared_ptr<Function> f)",
+                        "Function * find(const std::string& name)"
+                    ],
+                    "namespace": "assist::dsl"
+                },
+                "StringValue": {
+                    "bases": [
+                        "Value"
+                    ],
+                    "members": {
+                        "value": "std::string"
+                    },
+                    "namespace": "assist::dsl"
+                },
+                "Value": {
+                    "methods": [
+                        "~Value()",
+                        "bool is() const",
+                        "T & as()",
+                        "T & as() const"
+                    ],
+                    "namespace": "assist::dsl"
+                }
+            },
+            "file_hash": "c5156965909c93e",
+            "include_path": "assist/dsl/AssistASTExpression.h"
+        },
+        "src/assist/dsl/AssistASTRegistery.h": {
+            "classes": {
+                "AssistASTRegisteryEntry": {
+                    "bases": [
+                        "core::ParamsContainer"
+                    ],
+                    "members": {
+                        "m_properties": "std::unordered_map<const char * , std::function<bool (Expression *)>>"
+                    },
+                    "methods": [
+                        "void addProperty(const char * p, std::function<bool (Expression *)> f)",
+                        "void parse(Expression * expr)"
+                    ],
+                    "namespace": "assist::dsl"
+                }
+            },
+            "file_hash": "c948493ae5b16a6f",
+            "include_path": "assist/dsl/AssistASTRegistery.h"
+        },
+        "src/assist/dsl/AssistASTRegistry.cpp": {
+            "file_hash": "b1f87c639bd49a48",
+            "include_path": "assist/dsl/AssistASTRegistry.cpp"
+        },
+        "src/assist/dsl/AssistASTRegistry.h": {
+            "classes": {
+                "Argument": {
+                    "methods": [
+                        "~Argument()"
+                    ],
+                    "namespace": "assist::dsl"
+                },
+                "BoolValue": {
+                    "bases": [
+                        "Value"
+                    ],
+                    "members": {
+                        "value": "bool"
+                    },
+                    "methods": [
+                        "ValuePtr make(const std::string & s)"
+                    ],
+                    "namespace": "assist::dsl"
+                },
+                "CallContext": {
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "context(c)",
+                                "regular_arguments(r)",
+                                "named_arguments(n)"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "named_values": "std::unordered_map<std::string,ValuePtr>",
+                        "regular_values": "std::vector<ValuePtr>"
+                    },
+                    "methods": [
+                        "ValuePtr arg(size_t i) const",
+                        "unsigned argSize() const",
+                        "ValuePtr namedArg(const std::string& name) const",
+                        "bool hasNamed(const std::string& name) const",
+                        "CallContext(ExecutionContext & c,const std::vector<ArgumentPtr> & r,const std::unordered_map<std::string,ArgumentPtr> & n)"
+                    ],
+                    "namespace": "assist::dsl"
+                },
+                "CallExpression": {
+                    "bases": [
+                        "Expression"
+                    ],
+                    "members": {
+                        "function": "std::string",
+                        "named_arguments": "std::unordered_map<std::string,ArgumentPtr>",
+                        "regular_arguments": "std::vector<ArgumentPtr>"
+                    },
+                    "methods": [
+                        "~CallExpression()",
+                        "std::shared_ptr<CallExpression> make()",
+                        "ValuePtr execute(ExecutionContext& context) override",
+                        "void add_named_argument(const std::string & name,ExpressionPtr e)",
+                        "void add_regular_argument(const std::string & name)"
+                    ],
+                    "namespace": "assist::dsl"
+                },
+                "Environment": {
+                    "members": {
+                        "variables": "std::unordered_map<std::string,ValuePtr>"
+                    },
+                    "methods": [
+                        "void set(const std::string& name,ValuePtr value)",
+                        "ValuePtr get(const std::string& name) const"
+                    ],
+                    "namespace": "assist::dsl"
+                },
+                "ExecutionContext": {
+                    "members": {
+                        "environment": "Environment"
+                    },
+                    "methods": [
+                        "void define(const std::string& name,ValuePtr value)",
+                        "ValuePtr resolve(const std::string & name)"
+                    ],
+                    "namespace": "assist::dsl"
+                },
+                "Expression": {
+                    "members": {
+                        "variable": "std::optional<std::string>"
+                    },
+                    "namespace": "assist::dsl"
+                },
+                "IdValue": {
+                    "bases": [
+                        "Value"
+                    ],
+                    "members": {
+                        "value": "std::string"
+                    },
+                    "methods": [
+                        "ValuePtr make(const std::string & s)"
+                    ],
+                    "namespace": "assist::dsl"
+                },
+                "ListValue": {
+                    "bases": [
+                        "Value"
+                    ],
+                    "members": {
+                        "elements": "std::vector<ValuePtr>"
+                    },
+                    "methods": [
+                        "std::shared_ptr<ListValue> make()",
+                        "void addElement(ValuePtr v)"
+                    ],
+                    "namespace": "assist::dsl"
+                },
+                "NamedArgument": {
+                    "bases": [
+                        "Argument"
+                    ],
+                    "members": {
+                        "expr": "ExpressionPtr"
+                    },
+                    "methods": [
+                        "ValuePtr eval(ExecutionContext& context) override"
+                    ],
+                    "namespace": "assist::dsl"
+                },
+                "NodeValue": {
+                    "bases": [
+                        "Value"
+                    ],
+                    "members": {
+                        "node": "core::BaseNode::SPtr"
+                    },
+                    "methods": [
+                        "ValuePtr make(core::BaseNode::SPtr node)"
+                    ],
+                    "namespace": "assist::dsl"
+                },
+                "NumberValue": {
+                    "bases": [
+                        "Value"
+                    ],
+                    "members": {
+                        "value": "double"
+                    },
+                    "methods": [
+                        "ValuePtr make(const std::string & s)"
+                    ],
+                    "namespace": "assist::dsl"
+                },
+                "Program": {
+                    "members": {
+                        "expressions": "std::vector<ExpressionPtr>"
+                    },
+                    "methods": [
+                        "void execute(core::BaseNodeContext * c)",
+                        "Program & getProgram()"
+                    ],
+                    "namespace": "assist::dsl"
+                },
+                "RefValue": {
+                    "bases": [
+                        "Value"
+                    ],
+                    "members": {
+                        "name": "std::string",
+                        "val": "std::string"
+                    },
+                    "methods": [
+                        "ValuePtr make(const std::string & s, const std::string & v)"
+                    ],
+                    "namespace": "assist::dsl"
+                },
+                "Registry": {
+                    "namespace": "assist::dsl"
+                },
+                "RegularArgument": {
+                    "bases": [
+                        "Argument"
+                    ],
+                    "members": {
+                        "id": "std::string"
+                    },
+                    "methods": [
+                        "ValuePtr eval(ExecutionContext& context) override"
+                    ],
+                    "namespace": "assist::dsl"
+                },
+                "StringValue": {
+                    "bases": [
+                        "Value"
+                    ],
+                    "members": {
+                        "value": "std::string"
+                    },
+                    "methods": [
+                        "ValuePtr make(const std::string & s)"
+                    ],
+                    "namespace": "assist::dsl"
+                },
+                "TypeExpression": {
+                    "bases": [
+                        "Expression"
+                    ],
+                    "members": {
+                        "type": "TypeValue"
+                    },
+                    "methods": [
+                        "~TypeExpression()",
+                        "std::shared_ptr<TypeExpression> make()",
+                        "ValuePtr execute(ExecutionContext& context) override"
+                    ],
+                    "namespace": "assist::dsl"
+                },
+                "TypeValue": {
+                    "bases": [
+                        "Value"
+                    ],
+                    "members": {
+                        "classname": "std::string",
+                        "templatename": "std::string"
+                    },
+                    "methods": [
+                        "ValuePtr make(const std::string & s, const std::string & v = \"\")"
+                    ],
+                    "namespace": "assist::dsl"
+                },
+                "Value": {
+                    "methods": [
+                        "~Value()",
+                        "std::type_info * getTypeInfo()",
+                        "bool is() const",
+                        "T & as()",
+                        "T & as() const"
+                    ],
+                    "namespace": "assist::dsl"
+                },
+                "ValueExpression": {
+                    "bases": [
+                        "Expression"
+                    ],
+                    "members": {
+                        "value": "ValuePtr"
+                    },
+                    "methods": [
+                        "~ValueExpression()",
+                        "std::shared_ptr<ValueExpression> make()",
+                        "ValuePtr execute(ExecutionContext& context) override"
+                    ],
+                    "namespace": "assist::dsl"
+                }
+            },
+            "file_hash": "625baded38fa770c",
+            "include_path": "assist/dsl/AssistASTRegistry.h"
+        },
+        "src/assist/dsl/AssistDSLFactory.cpp": {
+            "file_hash": "876db0a1a0fe0003",
+            "include_path": "assist/dsl/AssistDSLFactory.cpp"
+        },
+        "src/assist/dsl/AssistDSLFactory.h": {
+            "classes": {
+                "DSLFactory": {
+                    "methods": [
+                        "RegisterDSL & add(const char * name)",
+                        "operator int()"
+                    ],
+                    "namespace": "assist::dsl"
+                },
+                "RegisterDSL": {
+                    "internal-class": "DSLFactory",
+                    "methods": [
+                        "RegisterDSL & add(const char * name)",
+                        "operator int()"
+                    ],
+                    "namespace": "assist::dsl"
+                }
+            },
+            "file_hash": "c73a8a4f05212c25",
+            "include_path": "assist/dsl/AssistDSLFactory.h"
+        },
+        "src/assist/dsl/AssistDSLParser.cpp": {
+            "file_hash": "54619e252159fe73",
+            "include_path": "assist/dsl/AssistDSLParser.cpp"
+        },
+        "src/assist/dsl/AssistDSLParser.h": {
+            "classes": {
+                "DSLNodeParser": {
+                    "methods": [
+                        "void parse(const char *source,Program & program)",
+                        "std::string text(TSNode node)",
+                        "TSNode field(TSNode node,const char *name)",
+                        "std::vector<std::string> parseReference(TSNode node)",
+                        "void parseDSL(TSNode node,Program &program)",
+                        "ValuePtr parseValue(TSNode node)",
+                        "ExpressionPtr parseExpressionStatement(TSNode node)",
+                        "ExpressionPtr parseExpression(TSNode node)",
+                        "ExpressionPtr parseTypeExpression(TSNode node)",
+                        "ExpressionPtr parseCallExpression(TSNode node)",
+                        "void addArgument(CallExpression * e, TSNode node)"
+                    ],
+                    "namespace": "assist::dsl"
+                }
+            },
+            "file_hash": "48134ebbd9bc312e",
+            "include_path": "assist/dsl/AssistDSLParser.h"
+        },
+        "src/assist/dsl/AssistParser.h": {
+            "classes": {
+                "AssistParser": {
+                    "bases": [
+                        "BaseDSLParser"
+                    ],
+                    "methods": [
+                        "bool doParse(ast::AstElement * ast_root) override",
+                        "std::vector<std::string> parseReference(TSNode node)",
+                        "bool parseRoot(TSNode node,ast::AstElement * ast_root)",
+                        "void parseEntry(TSNode node)",
+                        "void parseNodeArguments(TSNode node)",
+                        "void parseNode(TSNode node)",
+                        "void parseComment(TSNode node)",
+                        "void parseNewline(TSNode node)",
+                        "void parseConnection(TSNode node)"
+                    ],
+                    "namespace": "assist::dsl"
+                }
+            },
+            "file_hash": "58db20d1ecd68b1d",
+            "include_path": "assist/dsl/AssistParser.h"
+        },
+        "src/assist/dsl/AssistSectionParser.cpp": {
+            "file_hash": "5f0db66991e96075",
+            "include_path": "assist/dsl/AssistSectionParser.cpp"
+        },
+        "src/assist/dsl/AssistSectionParser.h": {
+            "classes": {
+                "AssistSectionParser": {
+                    "bases": [
+                        "BaseDSLParser"
+                    ],
+                    "methods": [
+                        "bool read_section(const char * text)",
+                        "bool doParse(ast::AstElement * ast_root) override",
+                        "bool parseSection(TSNode node, ast::AstElement * ast_root)",
+                        "bool parse_assist_section(const std::string & section_name,const std::string & content,ast::AstElement * ast_root)",
+                        "int registerParser(const std::string & name)"
+                    ],
+                    "namespace": "assist::dsl"
+                }
+            },
+            "file_hash": "af7425112bae4aa9",
+            "include_path": "assist/dsl/AssistSectionParser.h"
+        },
+        "src/assist/dsl/BaseParser.h": {
+            "classes": {
+                "BaseDSLParser": {
+                    "methods": [
+                        "std::string text(const char * source, TSNode node)",
+                        "std::string text(const std::string & source, TSNode node)",
+                        "TSNode field(TSNode node,const char *name)",
+                        "void write_indent(std::ostream& os, int indent)",
+                        "void printErrors(TSNode node, const char* source)"
+                    ],
+                    "namespace": "assist::dsl"
+                }
+            },
+            "file_hash": "6d2011d06467d6df",
+            "include_path": "assist/dsl/BaseParser.h"
+        },
+        "src/assist/dsl/BlockDSL.cpp": {
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": " BlockDSL ",
+                            "params": []
+                        }
+                    ]
+                }
+            },
+            "file_hash": "5e8efba9ff1f835a",
+            "include_path": "assist/dsl/BlockDSL.cpp"
+        },
+        "src/assist/dsl/BlockDSL.h": {
+            "classes": {
+                "BlockDSL": {
+                    "bases": [
+                        "core::BlockNode"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "d_dsl(_init(\"dsl\",\"dsl text\"))"
+                            ]
+                        }
+                    ],
+                    "description": "Domain Specific Language",
+                    "members": {
+                        "d_dsl": "Params<std::string>"
+                    },
+                    "methods": [
+                        "char * getDescription()",
+                        "BlockDSL()",
+                        "void init() override"
+                    ],
+                    "namespace": "assist::dsl"
+                }
+            },
+            "file_hash": "d8cf85fce63ef821",
+            "include_path": "assist/dsl/BlockDSL.h"
+        },
+        "src/assist/dsl/DSL.cpp": {
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": " DSL ",
+                            "params": []
+                        }
+                    ]
+                }
+            },
+            "file_hash": "203f26d915e7f4d7",
+            "include_path": "assist/dsl/DSL.cpp"
+        },
+        "src/assist/dsl/DSL.h": {
+            "classes": {
+                "DSL": {
+                    "bases": [
+                        "core::BlockNode"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "d_section(_init(\"section\",\"Section name of the DSL\"))",
+                                "d_dsl(_init(\"dsl\",\"dsl text\"))"
+                            ]
+                        }
+                    ],
+                    "description": "Domain Specific Language",
+                    "members": {
+                        "d_dsl": "Params<std::string>",
+                        "d_section": "Params<std::string>"
+                    },
+                    "methods": [
+                        "char * getDescription()",
+                        "DSL()",
+                        "void init() override"
+                    ],
+                    "namespace": "assist::dsl"
+                }
+            },
+            "file_hash": "dba9cf4a152d32cc",
+            "include_path": "assist/dsl/DSL.h"
+        },
+        "src/assist/dsl/DSLParser.h": {
+            "classes": {
+                "DSLParser": {
+                    "bases": [
+                        "BaseDSLParser"
+                    ],
+                    "methods": [
+                        "bool doParse(ast::AstElement * ast_root) override",
+                        "std::vector<std::string> parseReference(TSNode node)",
+                        "bool parseDSL(TSNode node,ast::AstElement * ast_root)",
+                        "ValuePtr parseValue(TSNode node)",
+                        "ExpressionPtr parseExpressionStatement(TSNode node)",
+                        "ExpressionPtr parseExpression(TSNode node)",
+                        "ExpressionPtr parseTypeExpression(TSNode node)",
+                        "ExpressionPtr parseCallExpression(TSNode node)",
+                        "void addArgument(CallExpression * e, TSNode node)"
+                    ],
+                    "namespace": "assist::dsl"
+                }
+            },
+            "file_hash": "e63f6e66dd5cb417",
+            "include_path": "assist/dsl/DSLParser.h"
+        },
+        "src/assist/dsl/GrammarParserRegistry.cpp": {
+            "file_hash": "ece54df22fbae4ee",
+            "include_path": "assist/dsl/GrammarParserRegistry.cpp"
+        },
+        "src/assist/dsl/GrammarParserRegistry.h": {
+            "classes": {
+                "GrammarParserRegistry": {
+                    "methods": [
+                        "int registerGrammarParser(const std::string & name)"
+                    ],
+                    "namespace": "assist::dsl"
+                }
+            },
+            "file_hash": "50b66e31f2416e5c",
+            "include_path": "assist/dsl/GrammarParserRegistry.h"
+        },
+        "src/assist/dsl/ParserRegister.cpp": {
+            "file_hash": "b9ba97f51fa51e09",
+            "include_path": "assist/dsl/ParserRegister.cpp"
+        },
+        "src/assist/dsl/RegistryDSL.cpp": {
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": " DSL ",
+                            "params": []
+                        }
+                    ]
+                }
+            },
+            "file_hash": "203f26d915e7f4d7",
+            "include_path": "assist/dsl/RegistryDSL.cpp"
+        },
+        "src/assist/dsl/RegistryDSL.h": {
+            "classes": {
+                "BlockDSL": {
+                    "bases": [
+                        "core::BlockNode"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "d_section(_init(\"section\",\"Section name of the DSL\"))",
+                                "d_dsl(_init(\"dsl\",\"dsl text\"))"
+                            ]
+                        }
+                    ],
+                    "description": "Domain Specific Language",
+                    "members": {
+                        "d_dsl": "Params<std::string>"
+                    },
+                    "methods": [
+                        "char * getDescription()",
+                        "BlockDSL()",
+                        "void init() override"
+                    ],
+                    "namespace": "assist::dsl"
+                }
+            },
+            "file_hash": "8b81ad55c3ebb740",
+            "include_path": "assist/dsl/RegistryDSL.h"
+        },
+        "src/assist/dsl/parser/AssistParser.h": {
+            "classes": {
+                "AssistParser": {
+                    "bases": [
+                        "BaseDSLParser"
+                    ],
+                    "methods": [
+                        "bool doParse(ast::AstElement * ast) override",
+                        "std::vector<std::string> parseReference(TSNode node)",
+                        "bool parseRoot(TSNode node,ast::AstNodeContainer * ast_root)",
+                        "void parseEntry(TSNode node,ast::AstNodeContainer * ast)",
+                        "std::string remove_delim(const std::string & s)",
+                        "void parseAttributeSet(ast::AstNodeElement* elmt, TSNode node)",
+                        "void parseAttributeConnection(ast::AstNodeElement* elmt, TSNode node)",
+                        "void parseAttributeProxyIn(ast::AstNodeElement* elmt, TSNode node)",
+                        "void parseAttributeProxyOut(ast::AstNodeElement* elmt, TSNode node)",
+                        "void parseAttributePlexIn(ast::AstNodeElement* elmt, TSNode node)",
+                        "void parseAttributePlexOut(ast::AstNodeElement* elmt, TSNode node)",
+                        "void parseTextField(ast::AstNodeElement* elmt, TSNode node)",
+                        "void parseNodeArguments(ast::AstNodeElement* elmt, TSNode node)",
+                        "void parseNode(TSNode node,ast::AstNodeContainer * ast_root)",
+                        "void parseComment(TSNode node,ast::AstParamContainer * ast)",
+                        "void parseNewline(TSNode node,ast::AstParamContainer * ast)",
+                        "void parseConnection(TSNode node,ast::AstParamContainer * ast)"
+                    ],
+                    "namespace": "assist::dsl"
+                }
+            },
+            "file_hash": "fad6d1976dd4c08",
+            "include_path": "assist/dsl/parser/AssistParser.h"
+        },
+        "src/assist/dsl/parser/DSLParser.h": {
+            "classes": {
+                "DSLParser": {
+                    "bases": [
+                        "BaseDSLParser"
+                    ],
+                    "methods": [
+                        "bool doParse(ast::AstElement * ast_root) override",
+                        "std::vector<std::string> parseReference(TSNode node)",
+                        "bool parseDSL(TSNode node,ast::AstElement * ast_root)",
+                        "ValuePtr parseValue(TSNode node)",
+                        "ExpressionPtr parseExpressionStatement(TSNode node)",
+                        "ExpressionPtr parseExpression(TSNode node)",
+                        "ExpressionPtr parseTypeExpression(TSNode node)",
+                        "ExpressionPtr parseCallExpression(TSNode node)",
+                        "void addArgument(CallExpression * e, TSNode node)"
+                    ],
+                    "namespace": "assist::dsl"
+                }
+            },
+            "file_hash": "e63f6e66dd5cb417",
+            "include_path": "assist/dsl/parser/DSLParser.h"
+        },
+        "src/assist/dsl/parser/PluginsParser.h": {
+            "classes": {
+                "PluginsParser": {
+                    "bases": [
+                        "BaseDSLParser"
+                    ],
+                    "methods": [
+                        "bool doParse(ast::AstElement * ast) override",
+                        "bool parsePluginList(TSNode node, ast::AstElement * ast_root)",
+                        "bool parsePlugin(TSNode node, ast::AstElement * ast_root)"
+                    ],
+                    "namespace": "assist::dsl"
+                }
+            },
+            "file_hash": "3d0f8300ff45fd81",
+            "include_path": "assist/dsl/parser/PluginsParser.h"
+        },
+        "src/assist/dsl/parser/SectionParser.cpp": {
+            "file_hash": "4cb89b6d712898bb",
+            "include_path": "assist/dsl/parser/SectionParser.cpp"
+        },
+        "src/assist/dsl/parser/SectionParser.h": {
+            "classes": {
+                "SectionParser": {
+                    "bases": [
+                        "BaseDSLParser"
+                    ],
+                    "methods": [
+                        "bool doParse(ast::AstElement * ast_root) override",
+                        "bool parseSection(TSNode node, ast::AstElement * ast_root)",
+                        "bool parse_assist_section(const std::string & section_name,const std::string & content,ast::AstElement * ast_root)"
+                    ],
+                    "namespace": "assist::dsl"
+                }
+            },
+            "file_hash": "80bee784af4e1d3a",
+            "include_path": "assist/dsl/parser/SectionParser.h"
+        },
+        "src/assist/main.cpp": {
+            "classes": {
+                "ModuleInfo": {
+                    "members": {
+                        "dependencies": "std::string",
+                        "include_dirs": "std::vector<fs::path>",
+                        "source_dir": "std::string",
+                        "sources": "std::vector<fs::path>"
+                    }
+                }
+            },
+            "file_hash": "e460f27f92fefbce",
+            "include_path": "assist/main.cpp"
+        },
+        "src/tree_sitter/alloc.h": {
+            "file_hash": "10e6b535b5b0bdcd",
+            "include_path": "tree_sitter/alloc.h"
+        },
+        "src/tree_sitter/api.h": {
+            "classes": {
+                "TSInput": {
+                    "members": {
+                        "decode": "TSDecodeFunction",
+                        "encoding": "TSInputEncoding"
+                    }
+                },
+                "TSInputEdit": {
+                    "members": {
+                        "new_end_byte": "uint32_t",
+                        "new_end_point": "TSPoint",
+                        "old_end_byte": "uint32_t",
+                        "old_end_point": "TSPoint",
+                        "start_byte": "uint32_t",
+                        "start_point": "TSPoint"
+                    }
+                },
+                "TSLanguageMetadata": {
+                    "members": {
+                        "major_version": "uint8_t",
+                        "minor_version": "uint8_t",
+                        "patch_version": "uint8_t"
+                    }
+                },
+                "TSParseState": {
+                    "members": {
+                        "current_byte_offset": "uint32_t",
+                        "has_error": "bool"
+                    }
+                },
+                "TSPoint": {
+                    "members": {
+                        "column": "uint32_t",
+                        "row": "uint32_t"
+                    }
+                },
+                "TSQueryCapture": {
+                    "members": {
+                        "index": "uint32_t",
+                        "node": "TSNode"
+                    }
+                },
+                "TSQueryCursorState": {
+                    "members": {
+                        "current_byte_offset": "uint32_t"
+                    }
+                },
+                "TSQueryMatch": {
+                    "members": {
+                        "capture_count": "uint16_t",
+                        "id": "uint32_t",
+                        "pattern_index": "uint16_t"
+                    }
+                },
+                "TSQueryPredicateStep": {
+                    "members": {
+                        "type": "TSQueryPredicateStepType",
+                        "value_id": "uint32_t"
+                    }
+                },
+                "TSRange": {
+                    "members": {
+                        "end_byte": "uint32_t",
+                        "end_point": "TSPoint",
+                        "start_byte": "uint32_t",
+                        "start_point": "TSPoint"
+                    }
+                }
+            },
+            "file_hash": "1156f3b74a43143a",
+            "include_path": "tree_sitter/api.h"
+        },
+        "src/tree_sitter/array.h": {
+            "file_hash": "1e0a4e87b2557bbc",
+            "include_path": "tree_sitter/array.h"
+        },
+        "src/tree_sitter/atomic.h": {
+            "file_hash": "e7260450e272a1cc",
+            "include_path": "tree_sitter/atomic.h"
+        },
+        "src/tree_sitter/error_costs.h": {
+            "file_hash": "4458149f4011341e",
+            "include_path": "tree_sitter/error_costs.h"
+        },
+        "src/tree_sitter/get_changed_ranges.h": {
+            "file_hash": "72fb72a0ffc385fb",
+            "include_path": "tree_sitter/get_changed_ranges.h"
+        },
+        "src/tree_sitter/host.h": {
+            "file_hash": "b66194c213271689",
+            "include_path": "tree_sitter/host.h"
+        },
+        "src/tree_sitter/language.h": {
+            "file_hash": "58ac2c9bbe7a1c0d",
+            "include_path": "tree_sitter/language.h"
+        },
+        "src/tree_sitter/length.h": {
+            "file_hash": "9c3173677adbf2e3",
+            "include_path": "tree_sitter/length.h"
+        },
+        "src/tree_sitter/lexer.h": {
+            "file_hash": "42d0b3d40b1e1192",
+            "include_path": "tree_sitter/lexer.h"
+        },
+        "src/tree_sitter/parser.h": {
+            "classes": {
+                "TSLanguage": {
+                    "members": {
+                        "abi_version": "uint32_t",
+                        "alias_count": "uint32_t",
+                        "external_scanner": "struct {\n    const bool *states;\n    const TSSymbol *symbol_map;\n    void *(*create)(void);\n    void (*destroy)(void *);\n    bool (*scan)(void *, TSLexer *, const bool *symbol_whitelist);\n    unsigned (*serialize)(void *, char *);\n    void (*deserialize)(void *, const char *, unsigned);\n  }",
+                        "external_token_count": "uint32_t",
+                        "field_count": "uint32_t",
+                        "keyword_capture_token": "TSSymbol",
+                        "large_state_count": "uint32_t",
+                        "max_alias_sequence_length": "uint16_t",
+                        "max_reserved_word_set_size": "uint16_t",
+                        "metadata": "TSLanguageMetadata",
+                        "production_id_count": "uint32_t",
+                        "state_count": "uint32_t",
+                        "supertype_count": "uint32_t",
+                        "symbol_count": "uint32_t",
+                        "token_count": "uint32_t"
+                    }
+                },
+                "TSLanguageMetadata": {
+                    "members": {
+                        "major_version": "uint8_t",
+                        "minor_version": "uint8_t",
+                        "patch_version": "uint8_t"
+                    }
+                },
+                "TSLexer": {
+                    "members": {
+                        "lookahead": "int32_t",
+                        "result_symbol": "TSSymbol"
+                    }
+                }
+            },
+            "file_hash": "1443d186313ba860",
+            "include_path": "tree_sitter/parser.h"
+        },
+        "src/tree_sitter/point.h": {
+            "file_hash": "a5a1a435ad923efa",
+            "include_path": "tree_sitter/point.h"
+        },
+        "src/tree_sitter/portable/endian.h": {
+            "file_hash": "7b12e66bb848c4a7",
+            "include_path": "tree_sitter/portable/endian.h"
+        },
+        "src/tree_sitter/reduce_action.h": {
+            "file_hash": "69b5607058643c50",
+            "include_path": "tree_sitter/reduce_action.h"
+        },
+        "src/tree_sitter/reusable_node.h": {
+            "file_hash": "a5d3524e5d2c98ca",
+            "include_path": "tree_sitter/reusable_node.h"
+        },
+        "src/tree_sitter/stack.h": {
+            "file_hash": "a3c84555652574af",
+            "include_path": "tree_sitter/stack.h"
+        },
+        "src/tree_sitter/subtree.h": {
+            "classes": {
+                "SubtreeInlineData": {
+                    "members": {
+                        "child_count": "uint32_t",
+                        "data": "SubtreeInlineData",
+                        "depends_on_column": "bool",
+                        "dynamic_precedence": "int32_t",
+                        "error_cost": "uint32_t",
+                        "external_scanner_state": "ExternalScannerState",
+                        "extra": "bool",
+                        "first_leaf": "struct {\n        TSSymbol symbol;\n        TSStateId parse_state;\n      }",
+                        "fragile_left": "bool",
+                        "fragile_right": "bool",
+                        "free_trees": "MutableSubtreeArray",
+                        "has_changes": "bool",
+                        "has_external_scanner_state_change": "bool",
+                        "has_external_tokens": "bool",
+                        "is_inline": "bool",
+                        "is_keyword": "bool",
+                        "is_missing": "bool",
+                        "lookahead_bytes": "uint32_t",
+                        "lookahead_char": "int32_t",
+                        "named": "bool",
+                        "named_child_count": "uint32_t",
+                        "padding": "Length",
+                        "parse_state": "TSStateId",
+                        "production_id": "uint16_t",
+                        "ref_count": "uint32_t",
+                        "repeat_depth": "uint16_t",
+                        "size": "Length",
+                        "symbol": "TSSymbol",
+                        "tree_stack": "MutableSubtreeArray",
+                        "uint8_t": "SUBTREE_BITS",
+                        "unused": "SUBTREE_BITS",
+                        "visible": "bool",
+                        "visible_child_count": "uint32_t",
+                        "visible_descendant_count": "uint32_t"
+                    },
+                    "methods": [
+                        "TSSymbol ts_subtree_symbol(Subtree self)",
+                        "bool ts_subtree_visible(Subtree self)",
+                        "bool ts_subtree_named(Subtree self)",
+                        "bool ts_subtree_extra(Subtree self)",
+                        "bool ts_subtree_has_changes(Subtree self)",
+                        "bool ts_subtree_missing(Subtree self)",
+                        "bool ts_subtree_is_keyword(Subtree self)",
+                        "TSStateId ts_subtree_parse_state(Subtree self)",
+                        "uint32_t ts_subtree_lookahead_bytes(Subtree self)",
+                        "size_t ts_subtree_alloc_size(uint32_t child_count)",
+                        "void ts_subtree_set_extra(MutableSubtree *self, bool is_extra)",
+                        "TSSymbol ts_subtree_leaf_symbol(Subtree self)",
+                        "TSStateId ts_subtree_leaf_parse_state(Subtree self)",
+                        "Length ts_subtree_padding(Subtree self)",
+                        "Length ts_subtree_size(Subtree self)",
+                        "Length ts_subtree_total_size(Subtree self)",
+                        "uint32_t ts_subtree_total_bytes(Subtree self)",
+                        "uint32_t ts_subtree_child_count(Subtree self)",
+                        "uint32_t ts_subtree_repeat_depth(Subtree self)",
+                        "uint32_t ts_subtree_is_repetition(Subtree self)",
+                        "uint32_t ts_subtree_visible_descendant_count(Subtree self)",
+                        "uint32_t ts_subtree_visible_child_count(Subtree self)",
+                        "uint32_t ts_subtree_error_cost(Subtree self)",
+                        "int32_t ts_subtree_dynamic_precedence(Subtree self)",
+                        "uint16_t ts_subtree_production_id(Subtree self)",
+                        "bool ts_subtree_fragile_left(Subtree self)",
+                        "bool ts_subtree_fragile_right(Subtree self)",
+                        "bool ts_subtree_has_external_tokens(Subtree self)",
+                        "bool ts_subtree_has_external_scanner_state_change(Subtree self)",
+                        "bool ts_subtree_depends_on_column(Subtree self)",
+                        "bool ts_subtree_is_fragile(Subtree self)",
+                        "bool ts_subtree_is_error(Subtree self)",
+                        "bool ts_subtree_is_eof(Subtree self)",
+                        "Subtree ts_subtree_from_mut(MutableSubtree self)",
+                        "MutableSubtree ts_subtree_to_mut_unsafe(Subtree self)"
+                    ]
+                }
+            },
+            "file_hash": "810fc50085d959cf",
+            "include_path": "tree_sitter/subtree.h"
+        },
+        "src/tree_sitter/tree.h": {
+            "classes": {
+                "TSTree": {
+                    "members": {
+                        "included_range_count": "unsigned",
+                        "root": "Subtree"
+                    }
+                }
+            },
+            "file_hash": "af982c652ff61f38",
+            "include_path": "tree_sitter/tree.h"
+        },
+        "src/tree_sitter/tree_cursor.h": {
+            "file_hash": "bff3c3502f635d0d",
+            "include_path": "tree_sitter/tree_cursor.h"
+        },
+        "src/tree_sitter/ts_assert.h": {
+            "file_hash": "a281838e590108e",
+            "include_path": "tree_sitter/ts_assert.h"
+        },
+        "src/tree_sitter/unicode.h": {
+            "file_hash": "d7f7cd55b8c138fc",
+            "include_path": "tree_sitter/unicode.h"
+        },
+        "src/tree_sitter/unicode/ptypes.h": {
+            "file_hash": "17b9e9d3e3647b99",
+            "include_path": "tree_sitter/unicode/ptypes.h"
+        },
+        "src/tree_sitter/unicode/umachine.h": {
+            "file_hash": "e7b7f29d61ffc000",
+            "include_path": "tree_sitter/unicode/umachine.h"
+        },
+        "src/tree_sitter/unicode/urename.h": {
+            "file_hash": "17b9e9d3e3647b99",
+            "include_path": "tree_sitter/unicode/urename.h"
+        },
+        "src/tree_sitter/unicode/utf.h": {
+            "file_hash": "17b9e9d3e3647b99",
+            "include_path": "tree_sitter/unicode/utf.h"
+        },
+        "src/tree_sitter/unicode/utf16.h": {
+            "file_hash": "efc25312d7a9d8ea",
+            "include_path": "tree_sitter/unicode/utf16.h"
+        },
+        "src/tree_sitter/unicode/utf8.h": {
+            "file_hash": "9093c417d21d4a8e",
+            "include_path": "tree_sitter/unicode/utf8.h"
+        },
+        "src/tree_sitter/wasm/wasm-stdlib.h": {
+            "file_hash": "c8a57464c72c6733",
+            "include_path": "tree_sitter/wasm/wasm-stdlib.h"
+        },
+        "src/tree_sitter/wasm_store.h": {
+            "file_hash": "9fdb446592678761",
+            "include_path": "tree_sitter/wasm_store.h"
+        }
+    }
+}
