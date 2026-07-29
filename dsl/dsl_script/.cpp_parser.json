@@ -69,6 +69,7 @@
                         "BaseDSLParser"
                     ],
                     "methods": [
+                        "~DSL_script()",
                         "bool write_dsl(std::ostream& ,const ast::AstElement * ,unsigned ) override",
                         "bool read_dsl(ast::AstElement * elmt) override",
                         "std::vector<std::string> parseReference(const char * source,TSNode node)",
@@ -83,7 +84,7 @@
                     "namespace": "assist::dsl"
                 }
             },
-            "file_hash": "ac8f956aec789a91",
+            "file_hash": "3c614f0b8bbe1aba",
             "include_path": "assist/dsl/parser/DSL_script.h"
         },
         "src/tree_sitter/parser.h": {

@@ -18,6 +18,13 @@ public:
 
     virtual ~DSL_assist() {}
 
+    inline void write_indent_and_comment(std::ostream& os, int indent,ast::AstElement::Ast_Status status) {
+        for (int i = 0; i < indent; ++i) {
+            os << "    ";
+        }
+        if (status == ast::AstElement::AST_RESTORED) os << "// ";
+    }
+
     std::string formatAttributeValue(const std::string& value) {
         bool multiline = value.find('\n') != std::string::npos ||
                          value.find('\r') != std::string::npos;
@@ -70,7 +77,7 @@ public:
             if (!attr->hasValue()) continue;
             if (attr->getName() == "name") continue;
 
-            write_indent(os, indent + 1);
+            write_indent_and_comment(os, indent + 1,node->getStatus());
 
             os << "." << name << " = "
                << formatAttributeValue(attr->getValue())
@@ -85,7 +92,7 @@ public:
         {
             for (const auto& c : attr->getConnectionPaths())
             {
-                write_indent(os,indent+1);
+               write_indent_and_comment(os,indent+1,node->getStatus());
 
                 os << "." << name << " ~ " << c.path_node;
 
@@ -105,7 +112,7 @@ public:
             if (!attr->isInProxyExport())
                 continue;
 
-            write_indent(os,indent+1);
+           write_indent_and_comment(os,indent+1,node->getStatus());
             os << "." << name << " < " << attr->getInProxyExport() << "\n";
         }
 
@@ -118,7 +125,7 @@ public:
             if (!attr->isOutProxyExport())
                 continue;
 
-            write_indent(os,indent+1);
+           write_indent_and_comment(os,indent+1,node->getStatus());
             os << "." << name << " > " << attr->getOutProxyExport() << "\n";
         }
 
@@ -131,7 +138,7 @@ public:
             if (!attr->isInMultiplexExport())
                 continue;
 
-            write_indent(os,indent+1);
+           write_indent_and_comment(os,indent+1,node->getStatus());
             os << "." << name << " { " << attr->getInMultiplexExport() << "\n";
         }
 
@@ -144,7 +151,7 @@ public:
             if (!attr->isOutMultiplexExport())
                 continue;
 
-            write_indent(os,indent+1);
+           write_indent_and_comment(os,indent+1,node->getStatus());
             os << "." << name << " } " << attr->getOutMultiplexExport() << "\n";
         }
 
@@ -174,20 +181,20 @@ public:
     }
 
     void write_element(std::ostream& os, const ast::AstElement * child,unsigned indent) {
-        // if (child->getStatus() == ast::AstElement::AST_RESTORED) return;
+        // if (child->getStatus()) return;
 
         if (auto node = child->is<ast::AstNodeElement>()) {
-            write_indent(os,indent);
+            write_indent_and_comment(os,indent,node->getStatus());
             writeNode(os, node,indent);
             return;
         }
 
         if (auto section = child->is<ast::AstSectionElement>()) {
-            write_indent(os,indent);
+           write_indent_and_comment(os,indent,section->getStatus());
             if (section->getParser().size()) os << "@" << section->getParser() << " ";
             os << "[" << std::endl;
             write_section(os,section,indent+1);
-            write_indent(os,indent);
+           write_indent_and_comment(os,indent,section->getStatus());
             os << "]" << std::endl;
             return;
         }
@@ -479,15 +486,17 @@ private:
     }
 
     void parseComment(TSNode node,ast::AstSectionElement * section) {
-//        std::cout << "Comment:" << text(node) << std::endl;
+        auto comment = ast::AstCommentElement::create(text(node));
+        section->addChild(comment);
     }
 
-    void parseNewline(TSNode node,ast::AstSectionElement * section) {
-//        std::cout << "Ceci est une newline" << std::endl;
+    void parseNewline(TSNode ,ast::AstSectionElement * section) {
+        auto newline = ast::AstNewLineElement::create();
+        section->addChild(newline);
     }
 
-    void parseConnection(TSNode node,ast::AstSectionElement * section) {
-//        std::cout << "PARSE CONNECTION" << std::endl;
+    void parseConnection(TSNode /*node*/,ast::AstSectionElement * /*section*/) {
+       std::cerr << "PARSE CONNECTION is not yet implemented" << std::endl;
     }
 
 };

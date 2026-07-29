@@ -459,7 +459,7 @@
                     "namespace": "assist::dsl"
                 }
             },
-            "file_hash": "625baded38fa770c",
+            "file_hash": "21a14a84d91bfff8",
             "include_path": "assist/dsl/AssistASTRegistry.h"
         },
         "src/assist/dsl/AssistDSLFactory.cpp": {

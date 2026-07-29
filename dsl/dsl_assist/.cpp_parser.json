@@ -92,7 +92,8 @@
                     ],
                     "methods": [
                         "~DSL_assist()",
-                        "std::string formatAttributeValue(const std::string& value)",
+                        "void write_indent_and_comment(std::ostream& os, int indent,ast::AstElement::Ast_Status status)",
+                        "formatAttributeValue(const std::string& value)",
                         "void writeNode(std::ostream& os, const ast::AstNodeElement* node, unsigned indent)",
                         "bool write_section(std::ostream& os, const ast::AstSectionElement * section,unsigned indent)",
                         "void write_element(std::ostream& os, const ast::AstElement * child,unsigned indent)",
@@ -113,13 +114,12 @@
                         "void parseNodeArguments(ast::AstNodeElement* ast_node, TSNode node)",
                         "void parseNode(TSNode node,ast::AstSectionElement * section)",
                         "void parseComment(TSNode node,ast::AstSectionElement * section)",
-                        "void parseNewline(TSNode node,ast::AstSectionElement * section)",
-                        "void parseConnection(TSNode node,ast::AstSectionElement * section)"
-                    ],
-                    "namespace": "assist::dsl"
+                        "void parseNewline(TSNode ,ast::AstSectionElement * section)",
+                        "void parseConnection(TSNode ,ast::AstSectionElement * )"
+                    ]
                 }
             },
-            "file_hash": "8f55d0f404bb492c",
+            "file_hash": "1995faa59ccdc27",
             "include_path": "assist/dsl/parser/DSL_assist.h"
         },
         "src/dsl/parser/AssistParser.cpp": {
