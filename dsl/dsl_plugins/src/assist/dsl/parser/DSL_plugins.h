@@ -15,6 +15,8 @@ namespace assist::dsl {
 class DSL_plugins : public BaseDSLParser {
 public:
 
+    virtual ~DSL_plugins() {}
+
     bool write_dsl(std::ostream& os,const ast::AstElement * ,unsigned indent) override {
         std::set<std::string> plugins;
         core::helper::PluginRepository::getLoadedPlugins(plugins);

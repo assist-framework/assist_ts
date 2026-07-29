@@ -203,8 +203,8 @@ using ArgumentPtr = std::shared_ptr<Argument>;
 class RegularArgument;
 class NamedArgument;
 
-struct CallContext {
-
+class CallContext {
+public:
     ValuePtr arg(size_t i) const {
         if (i >= regular_arguments.size()) return nullptr;
         if (regular_values[i]) return regular_values[i];

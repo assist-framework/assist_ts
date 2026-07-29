@@ -14,6 +14,8 @@ namespace assist::dsl {
 class DSL_script : public BaseDSLParser {
 public:
 
+    virtual ~DSL_script() {}
+
     bool write_dsl(std::ostream& ,const ast::AstElement * ,unsigned ) override {
         return false;
     }
