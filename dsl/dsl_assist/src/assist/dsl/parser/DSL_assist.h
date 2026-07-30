@@ -199,7 +199,7 @@ public:
             return;
         }
 
-        if (auto node = child->is<ast::AstNewLineElement>()) {
+        if (child->is<ast::AstNewLineElement>()) {
             write_indent(os,indent);
             os << std::endl;
             return;
