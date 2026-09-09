@@ -106,7 +106,6 @@ public:
 
         os << "@plugins:" << std::endl;
         plugins.write_dsl(os,elmt,indent);
-        os << std::endl;
 
         for (auto s : root->getSections()) {
             if (s->getSectionName() == "plugins") continue;

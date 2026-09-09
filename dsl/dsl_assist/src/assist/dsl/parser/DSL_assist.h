@@ -92,13 +92,21 @@ public:
         {
             for (const auto& c : attr->getConnectionPaths())
             {
-               write_indent_and_comment(os,indent+1,node->getStatus());
+               write_indent_and_comment(os,indent+1,attr->getStatus());
 
                 os << "." << name << " ~ " << c.path_node;
 
                 if (!c.node_attribute.empty())
                     os << "." << c.node_attribute;
 
+                os << "\n";
+            }
+
+            for (const auto& c : attr->getRestoredConnectionPaths())
+            {
+                write_indent_and_comment(os,indent+1,ast::AstElement::AST_RESTORED);
+                os << "." << name << " ~ " << c.path_node;
+                if (!c.node_attribute.empty()) os << "." << c.node_attribute;
                 os << "\n";
             }
         }
@@ -163,7 +171,9 @@ public:
             write_element(os,section.get(),indent+1);
         }
 
-        os << "\n";
+        // Keep groups visually separated without adding a blank line after
+        // every leaf node.
+        if (!node->getSections().empty()) os << "\n";
     }
 
     bool write_section(std::ostream& os, const ast::AstSectionElement * section,unsigned indent) {
@@ -172,8 +182,12 @@ public:
             if (p) return p->write_dsl(os,section,indent);
             else std::cerr << "[Assist DSL] No parser for section '" << section->getParser() << "'" << std::endl;
         } else {
+            bool previous_newline = false;
             for (const auto& child : section->getChilds()) {
+                const bool is_newline = child->is<ast::AstNewLineElement>() != nullptr;
+                if (is_newline && previous_newline) continue;
                 write_element(os,child.get(),indent);
+                previous_newline = is_newline;
             }
         }
 
@@ -502,4 +516,3 @@ private:
 
 
 }
-
