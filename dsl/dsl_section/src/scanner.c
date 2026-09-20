@@ -9,11 +9,11 @@ enum TokenType {
 
 void *tree_sitter_grammar_section_external_scanner_create(void) { return NULL; }
 
-void tree_sitter_grammar_section_external_scanner_destroy(void *payload) {}
+void tree_sitter_grammar_section_external_scanner_destroy(void *payload) { (void)payload;}
 
-unsigned tree_sitter_grammar_section_external_scanner_serialize(void *payload,char *buffer) { return 0; }
+unsigned tree_sitter_grammar_section_external_scanner_serialize(void *payload,char *buffer) { (void)payload; (void)buffer; return 0; }
 
-void tree_sitter_grammar_section_external_scanner_deserialize(void *payload,const char *buffer,unsigned length) {}
+void tree_sitter_grammar_section_external_scanner_deserialize(void *payload,const char *buffer,unsigned length) { (void)payload; (void)buffer; (void)length;}
 
 static void advance(TSLexer *lexer, bool skip)
 {
@@ -21,7 +21,7 @@ static void advance(TSLexer *lexer, bool skip)
 }
 
 
-static bool is_section_start(TSLexer *lexer)
+__attribute__((unused)) static bool is_section_start(TSLexer *lexer)
 {
     // doit être au début de ligne
     if (lexer->get_column(lexer) != 0)
@@ -54,7 +54,7 @@ bool tree_sitter_grammar_section_external_scanner_scan(
     void *payload,
     TSLexer *lexer,
     const bool *valid_symbols)
-{
+{ (void)payload;
     if (!valid_symbols[CONTENT])
         return false;
 
