@@ -2,6 +2,19 @@
     "dependencies": "assist_core;assist_ts",
     "module": "dsl_assist",
     "sources": {
+        "src/assist/dsl/parser/AssistCommentPreprocessor.h": {
+            "classes": {
+                "Line": {
+                    "members": {
+                        "begin": "std::size_t",
+                        "end": "std::size_t"
+                    },
+                    "namespace": "assist::dsl::detail"
+                }
+            },
+            "file_hash": "950da51d531f2a1",
+            "include_path": "assist/dsl/parser/AssistCommentPreprocessor.h"
+        },
         "src/assist/dsl/parser/AssistParser.cpp": {
             "file_hash": "eddd1c6b167620ac",
             "include_path": "assist/dsl/parser/AssistParser.cpp"
@@ -81,44 +94,11 @@
             "include_path": "assist/dsl/parser/DSL_AssistParser.h"
         },
         "src/assist/dsl/parser/DSL_assist.cpp": {
-            "file_hash": "e1956dbc6a592b34",
+            "file_hash": "7b0131d0bf4df2f8",
             "include_path": "assist/dsl/parser/DSL_assist.cpp"
         },
         "src/assist/dsl/parser/DSL_assist.h": {
-            "classes": {
-                "DSL_assist": {
-                    "bases": [
-                        "BaseDSLParser"
-                    ],
-                    "methods": [
-                        "~DSL_assist()",
-                        "void write_indent_and_comment(std::ostream& os, int indent,ast::AstElement::Ast_Status status)",
-                        "formatAttributeValue(const std::string& value)",
-                        "void writeNode(std::ostream& os, const ast::AstNodeElement* node, unsigned indent)",
-                        "bool write_section(std::ostream& os, const ast::AstSectionElement * section,unsigned indent)",
-                        "void write_element(std::ostream& os, const ast::AstElement * child,unsigned indent)",
-                        "bool write_dsl(std::ostream& os, const ast::AstElement* ast,unsigned indent) override",
-                        "bool read_dsl(ast::AstElement * elmt) override",
-                        "bool parseRoot(const char * source,TSNode node,ast::AstSectionElement * ast_root)",
-                        "void parseEntry(const char * source,TSNode node,ast::AstSectionElement * ast)",
-                        "std::string trim(std::string value)",
-                        "void parseAttributeSet(const char * source,ast::AstNodeElement* elmt, TSNode node)",
-                        "void parseAttributeConnection(const char * source,ast::AstNodeElement* elmt, TSNode node)",
-                        "void parseAttributeProxyIn(const char * source,ast::AstNodeElement* elmt, TSNode node)",
-                        "void parseAttributeProxyOut(const char * source,ast::AstNodeElement* elmt, TSNode node)",
-                        "void parseAttributePlexIn(const char * source,ast::AstNodeElement* elmt, TSNode node)",
-                        "void parseAttributePlexOut(const char * source,ast::AstNodeElement* elmt, TSNode node)",
-                        "void parseTextField(const char * source,ast::AstNodeElement* elmt, TSNode node)",
-                        "void parseNodeArguments(const char * source,ast::AstNodeElement* ast_node, TSNode node)",
-                        "void parseNode(const char * source,TSNode node,ast::AstSectionElement * section)",
-                        "void parseComment(const char * source,TSNode node,ast::AstSectionElement * section)",
-                        "void parseNewline(const char * ,TSNode ,ast::AstSectionElement * section)",
-                        "void parseConnection(const char * ,TSNode ,ast::AstSectionElement * )"
-                    ],
-                    "namespace": "assist::dsl"
-                }
-            },
-            "file_hash": "cd0b6740f5164741",
+            "file_hash": "b361441eb34f7cfd",
             "include_path": "assist/dsl/parser/DSL_assist.h"
         },
         "src/dsl/parser/AssistParser.cpp": {
@@ -156,11 +136,18 @@
             "file_hash": "fad6d1976dd4c08",
             "include_path": "dsl/parser/AssistParser.h"
         },
+        "src/tree_sitter/alloc.h": {
+            "file_hash": "85b75e3f0e78d33b",
+            "include_path": "tree_sitter/alloc.h"
+        },
+        "src/tree_sitter/array.h": {
+            "file_hash": "ccc0dac6f614c92f",
+            "include_path": "tree_sitter/array.h"
+        },
         "src/tree_sitter/parser.h": {
             "classes": {
                 "TSLanguage": {
                     "members": {
-                        "abi_version": "uint32_t",
                         "alias_count": "uint32_t",
                         "external_scanner": "struct {\n    const bool *states;\n    const TSSymbol *symbol_map;\n    void *(*create)(void);\n    void (*destroy)(void *);\n    bool (*scan)(void *, TSLexer *, const bool *symbol_whitelist);\n    unsigned (*serialize)(void *, char *);\n    void (*deserialize)(void *, const char *, unsigned);\n  }",
                         "external_token_count": "uint32_t",
@@ -168,20 +155,11 @@
                         "keyword_capture_token": "TSSymbol",
                         "large_state_count": "uint32_t",
                         "max_alias_sequence_length": "uint16_t",
-                        "max_reserved_word_set_size": "uint16_t",
-                        "metadata": "TSLanguageMetadata",
                         "production_id_count": "uint32_t",
                         "state_count": "uint32_t",
-                        "supertype_count": "uint32_t",
                         "symbol_count": "uint32_t",
-                        "token_count": "uint32_t"
-                    }
-                },
-                "TSLanguageMetadata": {
-                    "members": {
-                        "major_version": "uint8_t",
-                        "minor_version": "uint8_t",
-                        "patch_version": "uint8_t"
+                        "token_count": "uint32_t",
+                        "version": "uint32_t"
                     }
                 },
                 "TSLexer": {
@@ -191,7 +169,7 @@
                     }
                 }
             },
-            "file_hash": "1443d186313ba860",
+            "file_hash": "2db460936569b86b",
             "include_path": "tree_sitter/parser.h"
         }
     }

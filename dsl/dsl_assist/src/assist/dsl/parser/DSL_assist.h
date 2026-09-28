@@ -4,10 +4,13 @@
 #include <assist/core/model/nodes/BaseNode.h>
 #include <string>
 #include <cstring>
+#include <cctype>
+#include <vector>
 #include <tree_sitter/api.h>
 #include <assist/core/ObjectFactory.h>
 #include <assist/dsl/BaseParser.h>
 #include <assist/dsl/GrammarParserRegistry.h>
+#include <assist/dsl/parser/AssistCommentPreprocessor.h>
 
 extern "C" const TSLanguage *tree_sitter_grammar_assist();
 
@@ -221,7 +224,13 @@ public:
 
         if (auto node = child->is<ast::AstCommentElement>()) {
             write_indent(os,indent);
-            os << "//" << node->getComment() << std::endl;
+            const auto & comment = node->getComment();
+            // Parsed comments already contain their marker. Comments created
+            // programmatically may not, so keep the writer compatible with both.
+            if (comment.rfind("//", 0) == 0 || comment.rfind("#", 0) == 0)
+                os << comment << std::endl;
+            else
+                os << "//" << comment << std::endl;
             return;
         }
 
@@ -244,18 +253,30 @@ public:
             return false;
         }
 
+        // Comments placed between a node header and one of its attributes used
+        // to terminate the node in the Tree-sitter grammar.  Do not broaden the
+        // grammar to consume arbitrary comments here: that makes a comment
+        // between two nodes attach to the previous node and corrupts the tree.
+        //
+        // Instead, mask only comment/blank trivia whose next significant line
+        // is an attribute continuation. The mask has exactly the same byte
+        // length as the source, so all Tree-sitter byte offsets still refer to
+        // the original text used below by parseRoot().
+        const std::string & source = section->getSourceText();
+        std::string parse_source = detail::maskAssistAttributeTrivia(source);
+
         TSParser *parser = ts_parser_new();
         ts_parser_set_language(parser,tree_sitter_grammar_assist());
-        TSTree *tree = ts_parser_parse_string(parser,nullptr,section->getSourceText().c_str(),section->getSourceText().size());
+        TSTree *tree = ts_parser_parse_string(parser,nullptr,parse_source.c_str(),parse_source.size());
         TSNode root = ts_tree_root_node(tree);
 
         if (ts_node_has_error(root)) {
-            printErrors(root, section->getSourceText().c_str());
+            printErrors(root, source.c_str());
             // return false;
         }
 //        std::cout << ts_node_string(root) << std::endl;;
 
-        bool res = parseRoot(section->getSourceText().c_str(),root,section);
+        bool res = parseRoot(source.c_str(),root,section);
 
         ts_tree_delete(tree);
         ts_parser_delete(parser);
