@@ -5,6 +5,7 @@
 #include <assist/dsl/GrammarParserRegistry.h>
 #include <assist/dsl/parser/DSL_plugins.h>
 #include <assist/dsl/parser/DSL_assist.h>
+#include <assist/ast/AstPluginState.h>
 
 extern "C" const TSLanguage *tree_sitter_grammar_section();
 
@@ -108,7 +109,7 @@ public:
         plugins.write_dsl(os,elmt,indent);
 
         for (auto s : root->getSections()) {
-            if (s->getSectionName() == "plugins") continue;
+            if (s->getSectionName() == ast::AstPluginState::ModelSectionName) continue;
 
             if (s->getSectionName().empty()) {
                 os << "@assist:" << std::endl;

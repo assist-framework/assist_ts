@@ -3,7 +3,7 @@
 #include <assist/core/model/nodes/BlockNode.h>
 #include <assist/dsl/GrammarParserRegistry.h>
 #include <assist/dsl/BaseParser.h>
-#include <assist/core/helper/PluginRepository.h>
+#include <assist/ast/AstPluginState.h>
 
 extern "C" const TSLanguage *tree_sitter_grammar_plugins();
 
@@ -17,15 +17,16 @@ public:
 
     virtual ~DSL_plugins() {}
 
-    bool write_dsl(std::ostream& os,const ast::AstElement * ,unsigned indent) override {
-        std::set<std::string> plugins;
-        core::helper::PluginRepository::getLoadedPlugins(plugins);
+    bool write_dsl(std::ostream& os,const ast::AstElement * elmt,unsigned indent) override {
+        const auto * root = elmt ? elmt->is<ast::AstRootElement>() : nullptr;
+        if (!root) return false;
+
         bool comma = false;
-        for (auto p : plugins) {
+        for (const auto & plugin : ast::AstPluginState::modelPlugins(root)) {
             if (comma) os << ", ";
             else write_indent(os,indent+1);
             comma = true;
-            os << p;
+            os << plugin;
         }
         os << std::endl;
 
@@ -80,7 +81,10 @@ public:
         bool res = true;
         for (uint32_t i = 0; i < count; i++) {
             TSNode child = ts_node_named_child(node, i);
-            assist::core::helper::PluginRepository::load_plugin(text(section->getSourceText(),child));
+            const std::string plugin = text(section->getSourceText(),child);
+            ast::AstPluginState::addModelPlugin(section, plugin);
+            if (!ast::AstPluginState::loadPlugin(plugin))
+                res = false;
         }
         return res;
     }

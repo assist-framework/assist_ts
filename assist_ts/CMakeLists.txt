@@ -23,5 +23,8 @@ find_package(assist_ast REQUIRED)
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
 target_link_libraries(${PROJECT_NAME} assist_core assist_ast tree_sitter)
 
-assist_create_plugin(${PROJECT_NAME})
+assist_create_plugin(${PROJECT_NAME}
+    "description=Tree-sitter parser for Assist .ts scene files"
+    "persistence=silent"
+    "ast-loader=extension=.ts ast=scene")
 
