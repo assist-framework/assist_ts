@@ -12,6 +12,8 @@ namespace assist::dsl {
  */
 class BaseDSLParser {
 public:
+    virtual ~BaseDSLParser() = default;
+
 
     virtual bool write_dsl(std::ostream& ss,const ast::AstElement * elmt, unsigned indent) = 0;
 
