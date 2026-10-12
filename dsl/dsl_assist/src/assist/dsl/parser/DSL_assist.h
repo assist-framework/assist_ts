@@ -183,7 +183,8 @@ public:
         if (section->getParser().size() && section->getParser() != "assist") {
             auto p = GrammarParserRegistry::getParser(section->getParser());
             if (p) return p->write_dsl(os,section,indent);
-            else std::cerr << "[Assist DSL] No parser for section '" << section->getParser() << "'" << std::endl;
+            std::cerr << "[Assist DSL] No parser for section '" << section->getParser() << "'" << std::endl;
+            return false;
         } else {
             bool previous_newline = false;
             for (const auto& child : section->getChilds()) {

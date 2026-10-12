@@ -108,16 +108,25 @@ public:
         os << "@plugins:" << std::endl;
         plugins.write_dsl(os,elmt,indent);
 
-        for (auto s : root->getSections()) {
+        for (const auto& s : root->getSections()) {
+            if (!s) continue;
             if (s->getSectionName() == ast::AstPluginState::ModelSectionName) continue;
 
-            if (s->getSectionName().empty()) {
-                os << "@assist:" << std::endl;
-                assist.write_dsl(os,s.get(),indent);
-            } else {
-                os << "@" << s->getSectionName() << ":" << std::endl;
-                assist.write_dsl(os,s.get(),indent);
+            // The AST's section parser determines the serialized dialect,
+            // not the section's historical name or the source extension.
+            // SofaRoot's own nested XML section remains owned by its parser.
+            const std::string parser = s->getParser().empty()
+                ? (s->getSectionName().empty() ? "assist" : s->getSectionName())
+                : s->getParser();
+            if (parser == "plugins") continue; // already written above
+            if (parser != "assist" &&
+                GrammarParserRegistry::getParser(parser) == nullptr) {
+                std::cerr << "[DSL Section] Cannot serialize section: parser '"
+                          << parser << "' is not registered." << std::endl;
+                return false;
             }
+            os << "@" << parser << ":" << std::endl;
+            if (!assist.write_dsl(os, s.get(), indent)) return false;
         }
 
         return true;
