@@ -5,6 +5,7 @@
 #include <assist/dsl/GrammarParserRegistry.h>
 #include <assist/dsl/parser/DSL_plugins.h>
 #include <assist/dsl/parser/DSL_assist.h>
+#include <assist/dsl/parser/SectionPreamble.h>
 #include <assist/ast/AstPluginState.h>
 
 extern "C" const TSLanguage *tree_sitter_grammar_section();
@@ -30,17 +31,26 @@ public:
         std::ostringstream oss;
         oss << in.rdbuf();
 
+        // The section grammar must not consume comments globally: the source
+        // inside each @section is owned by that section's specialized parser.
+        // Mask any free-form preamble text, retaining Tree-sitter offsets.
+        const std::string source = oss.str();
+        const auto preamble = detail::splitSectionPreamble(source);
+        const std::string& grammarSource = preamble.grammarSource;
+
         TSParser *parser = ts_parser_new();
         ts_parser_set_language(parser,tree_sitter_grammar_section());
-        TSTree *tree = ts_parser_parse_string(parser,nullptr,oss.str().c_str(),oss.str().size());
+        TSTree *tree = ts_parser_parse_string(parser,nullptr,grammarSource.c_str(),grammarSource.size());
         TSNode root = ts_tree_root_node(tree);
 
-        if (ts_node_has_error(root)) {
-            printErrors(root, oss.str().c_str());
-            return false;
-        }
+        const bool valid = !ts_node_has_error(root);
+        if (!valid)
+            printErrors(root, source.c_str());
 
-        bool res = parseSection(root,oss.str().c_str(),ast_root);
+        // Dispatch original (not masked) bytes to all section parsers.
+        bool res = valid && parseSection(root,source.c_str(),ast_root);
+        if (res)
+            ast_root->setDescription(preamble.description);
 
         ts_tree_delete(tree);
         ts_parser_delete(parser);
@@ -104,6 +114,14 @@ public:
 
         DSL_plugins plugins;
         DSL_assist assist;
+
+        // Keep the scene description exactly as written, including optional
+        // comment markers and blank lines, across save/incremental save.
+        const auto& description = root->getDescription();
+        if (!description.empty()) {
+            os << description;
+            if (description.back() != '\n') os << '\n';
+        }
 
         os << "@plugins:" << std::endl;
         plugins.write_dsl(os,elmt,indent);
