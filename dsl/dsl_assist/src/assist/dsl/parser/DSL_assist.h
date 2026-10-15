@@ -273,11 +273,14 @@ public:
 
         if (ts_node_has_error(root)) {
             printErrors(root, source.c_str());
-            // return false;
+            ts_tree_delete(tree);
+            ts_parser_delete(parser);
+            return false;
         }
 //        std::cout << ts_node_string(root) << std::endl;;
 
-        bool res = parseRoot(source.c_str(),root,section);
+        m_parse_error = false;
+        bool res = parseRoot(source.c_str(),root,section) && !m_parse_error;
 
         ts_tree_delete(tree);
         ts_parser_delete(parser);
@@ -286,6 +289,7 @@ public:
     }
 
 private:
+    bool m_parse_error = false;
 
     //----------------------------------------------------------
     // Input / Output
@@ -317,7 +321,7 @@ private:
             else std::cerr << "[AssistParser] Cannot parse " << type << ", expected assist_entry " << std::endl;
         }
 
-        return true;
+        return !m_parse_error;
     }
 
     void parseEntry(const char * source,TSNode node,ast::AstSectionElement * ast) {
@@ -438,20 +442,26 @@ private:
         if (!ts_node_is_null(parser_node)) {
             std::string parser;
             parser = text(source,parser_node);
+            section->setParser(parser);
 
             auto p = GrammarParserRegistry::getParser(parser);
             if (!p) {
                 std::cerr << "[DSL] No parser found for parser '" << parser << "'" << std::endl;
+                m_parse_error = true;
                 return;
             }
 
             if (p->read_dsl(section.get())) {
                 elmt->addSection(section);
+            } else {
+                m_parse_error = true;
             }
         } else {
             DSL_assist p;
             if (p.read_dsl(section.get())) {
                 elmt->addSection(section);
+            } else {
+                m_parse_error = true;
             }
         }
     }

@@ -97,6 +97,7 @@ public:
                     section->setParser(name);
                     section->setSourceText(content);
                     if (read_dsl(section.get())) root->addSection(section);
+                    else res = false;
                 }
             }
         }
