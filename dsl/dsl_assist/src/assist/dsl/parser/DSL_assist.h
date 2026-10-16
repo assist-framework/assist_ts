@@ -3,6 +3,7 @@
 #include <assist/core/model/links/Signals.h>
 #include <assist/core/model/nodes/BaseNode.h>
 #include <string>
+#include <algorithm>
 #include <cstring>
 #include <cctype>
 #include <vector>
@@ -264,11 +265,11 @@ public:
         // length as the source, so all Tree-sitter byte offsets still refer to
         // the original text used below by parseRoot().
         const std::string & source = section->getSourceText();
-        std::string parse_source = detail::maskAssistAttributeTrivia(source);
+        m_masked_source = detail::maskAssistAttributeTrivia(source);
 
         TSParser *parser = ts_parser_new();
         ts_parser_set_language(parser,tree_sitter_grammar_assist());
-        TSTree *tree = ts_parser_parse_string(parser,nullptr,parse_source.c_str(),parse_source.size());
+        TSTree *tree = ts_parser_parse_string(parser,nullptr,m_masked_source.c_str(),m_masked_source.size());
         TSNode root = ts_tree_root_node(tree);
 
         if (ts_node_has_error(root)) {
@@ -290,6 +291,7 @@ public:
 
 private:
     bool m_parse_error = false;
+    std::string m_masked_source;
 
     //----------------------------------------------------------
     // Input / Output
@@ -526,6 +528,23 @@ private:
         }
 
         section->addChild(ast_node);
+
+        // The grammar masks comments between a node declaration and its
+        // attributes. Retain those comments in the AST so an incremental save
+        // does not silently erase source that was needed to parse the node.
+        const std::size_t end = ts_node_end_byte(node);
+        for (std::size_t begin = ts_node_start_byte(node); begin < end;) {
+            const std::size_t line_end = std::min(m_masked_source.find('\n', begin), end);
+            std::size_t marker = begin;
+            while (marker < line_end && (source[marker] == ' ' || source[marker] == '\t')) ++marker;
+            if (marker < line_end && m_masked_source[marker] == ' ' &&
+                (source[marker] == '#' || (source[marker] == '/' && marker + 1 < line_end && source[marker + 1] == '/'))) {
+                std::size_t comment_end = line_end;
+                if (comment_end > marker && source[comment_end - 1] == '\r') --comment_end;
+                section->addChild(ast::AstCommentElement::create(std::string(source + marker, comment_end - marker)));
+            }
+            begin = line_end < end ? line_end + 1 : end;
+        }
     }
 
     void parseComment(const char * source,TSNode node,ast::AstSectionElement * section) {
