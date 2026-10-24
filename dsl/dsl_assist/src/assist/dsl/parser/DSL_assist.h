@@ -225,14 +225,25 @@ public:
         }
 
         if (auto node = child->is<ast::AstCommentElement>()) {
-            write_indent(os,indent);
-            const auto & comment = node->getComment();
-            // Parsed comments already contain their marker. Comments created
-            // programmatically may not, so keep the writer compatible with both.
-            if (comment.rfind("//", 0) == 0 || comment.rfind("#", 0) == 0)
-                os << comment << std::endl;
-            else
-                os << "//" << comment << std::endl;
+            const auto& comment = node->getComment();
+            // XML comments can contain whole disabled component subtrees.
+            // Prefix EVERY line on conversion to TS; otherwise only the first
+            // line is commented and the remaining XML becomes live TS input.
+            std::istringstream lines(comment);
+            std::string line;
+            bool wroteLine = false;
+            while (std::getline(lines, line)) {
+                write_indent(os, indent);
+                // Preserve comments already using a native TS marker.
+                if (line.rfind("//", 0) != 0 && line.rfind("#", 0) != 0)
+                    os << "//";
+                os << line << '\n';
+                wroteLine = true;
+            }
+            if (!wroteLine) {
+                write_indent(os, indent);
+                os << "//\n";
+            }
             return;
         }
 
