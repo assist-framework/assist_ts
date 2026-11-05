@@ -81,7 +81,9 @@ public:
             if (!attr->hasValue()) continue;
             if (attr->getName() == "name") continue;
 
-            write_indent_and_comment(os, indent + 1,node->getStatus());
+            write_indent_and_comment(os, indent + 1,
+                node->getStatus() == ast::AstElement::AST_RESTORED
+                ? node->getStatus() : attr->getStatus());
 
             os << "." << name << " = "
                << formatAttributeValue(attr->getValue())
@@ -96,7 +98,9 @@ public:
         {
             for (const auto& c : attr->getConnectionPaths())
             {
-               write_indent_and_comment(os,indent+1,attr->getStatus());
+               write_indent_and_comment(os, indent + 1,
+                node->getStatus() == ast::AstElement::AST_RESTORED
+                ? node->getStatus() : attr->getStatus());
 
                 os << "." << name << " ~ " << c.path_node;
 
@@ -124,7 +128,9 @@ public:
             if (!attr->isInProxyExport())
                 continue;
 
-           write_indent_and_comment(os,indent+1,node->getStatus());
+           write_indent_and_comment(os, indent + 1,
+                node->getStatus() == ast::AstElement::AST_RESTORED
+                ? node->getStatus() : attr->getStatus());
             os << "." << name << " < " << attr->getInProxyExport() << "\n";
         }
 
@@ -137,7 +143,9 @@ public:
             if (!attr->isOutProxyExport())
                 continue;
 
-           write_indent_and_comment(os,indent+1,node->getStatus());
+           write_indent_and_comment(os, indent + 1,
+                node->getStatus() == ast::AstElement::AST_RESTORED
+                ? node->getStatus() : attr->getStatus());
             os << "." << name << " > " << attr->getOutProxyExport() << "\n";
         }
 
@@ -150,7 +158,9 @@ public:
             if (!attr->isInMultiplexExport())
                 continue;
 
-           write_indent_and_comment(os,indent+1,node->getStatus());
+           write_indent_and_comment(os, indent + 1,
+                node->getStatus() == ast::AstElement::AST_RESTORED
+                ? node->getStatus() : attr->getStatus());
             os << "." << name << " { " << attr->getInMultiplexExport() << "\n";
         }
 
@@ -163,7 +173,9 @@ public:
             if (!attr->isOutMultiplexExport())
                 continue;
 
-           write_indent_and_comment(os,indent+1,node->getStatus());
+           write_indent_and_comment(os, indent + 1,
+                node->getStatus() == ast::AstElement::AST_RESTORED
+                ? node->getStatus() : attr->getStatus());
             os << "." << name << " } " << attr->getOutMultiplexExport() << "\n";
         }
 
@@ -209,12 +221,27 @@ public:
         }
 
         if (auto section = child->is<ast::AstSectionElement>()) {
-           write_indent_and_comment(os,indent,section->getStatus());
-            if (section->getParser().size()) os << "@" << section->getParser() << " ";
-            os << "[" << std::endl;
-            write_section(os,section,indent+1);
-           write_indent_and_comment(os,indent,section->getStatus());
-            os << "]" << std::endl;
+            if (section->getStatus() == ast::AstElement::AST_RESTORED) {
+                // A section missing from the current model must be disabled
+                // atomically. Commenting only "@xml [" and "]" left live XML
+                // tags between those lines, silently corrupting incremental
+                // TS files. Preserve all the original text as inactive source.
+                std::ostringstream contents;
+                if (!section->getParser().empty())
+                    contents << "@" << section->getParser() << " ";
+                contents << "[\n";
+                write_section(contents, section, indent + 1);
+                contents << "]\n";
+                detail::writeDisabledSourceBlock(os, contents.str(), indent);
+            } else {
+                write_indent_and_comment(os, indent, section->getStatus());
+                if (!section->getParser().empty())
+                    os << "@" << section->getParser() << " ";
+                os << "[\n";
+                write_section(os, section, indent + 1);
+                write_indent_and_comment(os, indent, section->getStatus());
+                os << "]\n";
+            }
             return;
         }
 
@@ -276,7 +303,8 @@ public:
         // length as the source, so all Tree-sitter byte offsets still refer to
         // the original text used below by parseRoot().
         const std::string & source = section->getSourceText();
-        m_masked_source = detail::maskAssistAttributeTrivia(source);
+        m_masked_source = detail::maskAssistSofaAttributePaths(
+            detail::maskAssistAttributeTrivia(source));
 
         TSParser *parser = ts_parser_new();
         ts_parser_set_language(parser,tree_sitter_grammar_assist());

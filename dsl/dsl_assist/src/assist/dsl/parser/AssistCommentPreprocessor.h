@@ -3,6 +3,8 @@
 #include <cctype>
 #include <cstddef>
 #include <string>
+#include <sstream>
+#include <ostream>
 #include <vector>
 
 namespace assist::dsl::detail {
@@ -100,6 +102,60 @@ inline std::string maskAssistAttributeTrivia(const std::string& source)
     }
 
     return masked;
+}
+
+// The compiled Tree-sitter grammar accepts a plain identifier after the
+// leading '.', not a SOFA path containing '/' and '.'. A grammar regeneration
+// would change all DSL consumers. For just the explicit "./..." attribute
+// syntax, mask path punctuation with identifier characters *for parsing only*.
+// The buffer has exactly the original byte length, so parseAttributeProxyOut/
+// parseAttributeProxyIn still extract the unmodified "/Node/Object.data" from
+// the original source via Tree-sitter's byte offsets.
+//
+// Only attribute lines beginning "./" are rewritten. Ordinary connections,
+// comments, XML and general ASSIST attributes are left untouched.
+inline std::string maskAssistSofaAttributePaths(std::string masked)
+{
+    std::size_t start = 0;
+    while (start < masked.size()) {
+        const auto endPos = masked.find('\n', start);
+        const auto end = endPos == std::string::npos ? masked.size() : endPos;
+        std::size_t index = start;
+        while (index < end && (masked[index] == ' ' || masked[index] == '\t'))
+            ++index;
+        if (index + 2 < end && masked[index] == '.' && masked[index + 1] == '/' &&
+            (std::isalnum(static_cast<unsigned char>(masked[index + 2]))
+             || masked[index + 2] == '_')) {
+            // Keep the initial dot (the grammar's attribute introducer).
+            // Replace only the path token, until its assignment/proxy operator.
+            for (std::size_t at = index + 1; at < end; ++at) {
+                const char ch = masked[at];
+                if (ch == ' ' || ch == '\t' || ch == '\r' ||
+                    ch == '=' || ch == '~' || ch == '<' || ch == '>' ||
+                    ch == '{' || ch == '}')
+                    break;
+                if (ch == '/' || ch == '.' || ch == '-')
+                    masked[at] = '_';
+            }
+        }
+        if (end == masked.size()) break;
+        start = end + 1;
+    }
+    return masked;
+}
+
+// A restored/inactive AST section must be commented as ONE block, including
+// every embedded XML line. Prefixing only "@xml [" and "]" leaves live XML.
+inline void writeDisabledSourceBlock(std::ostream& os,
+                                     const std::string& body,
+                                     unsigned indent)
+{
+    std::istringstream lines(body);
+    std::string line;
+    while (std::getline(lines, line)) {
+        for (unsigned i = 0; i < indent; ++i) os << "    ";
+        os << "// " << line << '\n';
+    }
 }
 
 } // namespace assist::dsl::detail
