@@ -10,7 +10,11 @@ module.exports = grammar({
 
         plugin_list: $ => seq(
             $.plugin,
-            repeat(seq(',', $.plugin))
+            repeat(seq(',', $.plugin)),
+            // Existing scenes commonly keep a trailing comma while editing
+            // the plugin list. It is syntactically harmless and must not
+            // prevent an otherwise valid TS scene from loading.
+            optional(',')
         ),
 
         plugin: _ => /[^,\s]+/

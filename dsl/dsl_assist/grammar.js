@@ -48,19 +48,26 @@ module.exports = grammar({
 
         attribute_connection: $ => seq(".", field("attribute", $.identifier),"~", field("path", $.path)),
 
-        attribute_proxy_in: $ => seq(".", field("attribute", $.identifier),"<", field("identifier", $.identifier)),
+        // Ordinary proxy attributes are identifiers. A SofaRoot may also
+        // expose a Data stored inside its @xml[] section, whose canonical
+        // route is /Node/Object.data.
+        attribute_proxy_in: $ => seq(".", field("attribute", choice($.identifier, $.sofa_route)),"<", field("identifier", $.identifier)),
 
-        attribute_proxy_out: $ => seq(".", field("attribute", $.identifier),">", field("identifier", $.identifier)),
+        attribute_proxy_out: $ => seq(".", field("attribute", choice($.identifier, $.sofa_route)),">", field("identifier", $.identifier)),
 
-        attribute_plex_in: $ => seq(".", field("attribute", $.identifier),"{", field("identifier", $.identifier)),
+        attribute_plex_in: $ => seq(".", field("attribute", choice($.identifier, $.sofa_route)),"{", field("identifier", $.identifier)),
 
-        attribute_plex_out: $ => seq(".", field("attribute", $.identifier),"}", field("identifier", $.identifier)),
+        attribute_plex_out: $ => seq(".", field("attribute", choice($.identifier, $.sofa_route)),"}", field("identifier", $.identifier)),
 
         string_value: _ => token(/"[^"]*"/),
 
         line_value: _ => token(/[^\[\r\n][^\r\n]*/),
 
         identifier: _ => /[A-Za-z_][A-Za-z0-9_]*/,
+
+        // Starts with '/', so it cannot shadow the ordinary identifier rule.
+        // Deliberately excludes proxy/multiplex punctuation.
+        sofa_route: _ => token(/\/[A-Za-z0-9_\/\.\-]*/),
 
         namespace: _ => /[A-Za-z_][A-Za-z0-9_]*/,
 

@@ -54,6 +54,9 @@ public:
     }
 
     void writeNode(std::ostream& os, const ast::AstNodeElement* node, unsigned indent) {
+        const auto is_xml_route = [](const std::string& name) {
+            return !name.empty() && name.front() == '/';
+        };
         auto attr = node->getAttribute("name");
         if (attr == NULL) os << "Unnamed ";
         else os << attr->getValue();
@@ -125,7 +128,7 @@ public:
 
         for (const auto& [name, attr] : node->getAttributes())
         {
-            if (!attr->isInProxyExport())
+            if (!attr->isInProxyExport() || is_xml_route(name))
                 continue;
 
            write_indent_and_comment(os, indent + 1,
@@ -140,7 +143,7 @@ public:
 
         for (const auto& [name, attr] : node->getAttributes())
         {
-            if (!attr->isOutProxyExport())
+            if (!attr->isOutProxyExport() || is_xml_route(name))
                 continue;
 
            write_indent_and_comment(os, indent + 1,
@@ -155,7 +158,7 @@ public:
 
         for (const auto& [name, attr] : node->getAttributes())
         {
-            if (!attr->isInMultiplexExport())
+            if (!attr->isInMultiplexExport() || is_xml_route(name))
                 continue;
 
            write_indent_and_comment(os, indent + 1,
@@ -170,7 +173,7 @@ public:
 
         for (const auto& [name, attr] : node->getAttributes())
         {
-            if (!attr->isOutMultiplexExport())
+            if (!attr->isOutMultiplexExport() || is_xml_route(name))
                 continue;
 
            write_indent_and_comment(os, indent + 1,
@@ -185,6 +188,30 @@ public:
 
         for (const auto& section : node->getSections()) {
             write_element(os,section.get(),indent+1);
+        }
+
+        // Routes into @xml[] deliberately follow that opaque section.  This
+        // keeps the public SofaRoot interface visually separate from XML and
+        // lets the same AST attribute name round-trip as ./Node/Object.data.
+        for (const auto& [name, attr] : node->getAttributes()) {
+            if (!is_xml_route(name) || !attr->isInProxyExport()) continue;
+            write_indent_and_comment(os, indent + 1, attr->getStatus());
+            os << "." << name << " < " << attr->getInProxyExport() << "\n";
+        }
+        for (const auto& [name, attr] : node->getAttributes()) {
+            if (!is_xml_route(name) || !attr->isOutProxyExport()) continue;
+            write_indent_and_comment(os, indent + 1, attr->getStatus());
+            os << "." << name << " > " << attr->getOutProxyExport() << "\n";
+        }
+        for (const auto& [name, attr] : node->getAttributes()) {
+            if (!is_xml_route(name) || !attr->isInMultiplexExport()) continue;
+            write_indent_and_comment(os, indent + 1, attr->getStatus());
+            os << "." << name << " { " << attr->getInMultiplexExport() << "\n";
+        }
+        for (const auto& [name, attr] : node->getAttributes()) {
+            if (!is_xml_route(name) || !attr->isOutMultiplexExport()) continue;
+            write_indent_and_comment(os, indent + 1, attr->getStatus());
+            os << "." << name << " } " << attr->getOutMultiplexExport() << "\n";
         }
 
         // Keep groups visually separated without adding a blank line after

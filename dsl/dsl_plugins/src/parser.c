@@ -6,14 +6,14 @@
 #endif
 
 #define LANGUAGE_VERSION 14
-#define STATE_COUNT 9
+#define STATE_COUNT 11
 #define LARGE_STATE_COUNT 2
 #define SYMBOL_COUNT 6
 #define ALIAS_COUNT 0
 #define TOKEN_COUNT 3
 #define EXTERNAL_TOKEN_COUNT 0
 #define FIELD_COUNT 0
-#define MAX_ALIAS_SEQUENCE_LENGTH 2
+#define MAX_ALIAS_SEQUENCE_LENGTH 3
 #define PRODUCTION_ID_COUNT 1
 
 enum {
@@ -87,6 +87,8 @@ static const TSStateId ts_primary_state_ids[STATE_COUNT] = {
   [6] = 6,
   [7] = 7,
   [8] = 8,
+  [9] = 9,
+  [10] = 10,
 };
 
 static bool ts_lex(TSLexer *lexer, TSStateId state) {
@@ -132,6 +134,8 @@ static const TSLexMode ts_lex_modes[STATE_COUNT] = {
   [6] = {.lex_state = 0},
   [7] = {.lex_state = 0},
   [8] = {.lex_state = 0},
+  [9] = {.lex_state = 0},
+  [10] = {.lex_state = 0},
 };
 
 static const uint16_t ts_parse_table[LARGE_STATE_COUNT][SYMBOL_COUNT] = {
@@ -141,8 +145,8 @@ static const uint16_t ts_parse_table[LARGE_STATE_COUNT][SYMBOL_COUNT] = {
     [sym_plugin] = ACTIONS(1),
   },
   [1] = {
-    [sym_source_file] = STATE(6),
-    [sym_plugin_list] = STATE(7),
+    [sym_source_file] = STATE(8),
+    [sym_plugin_list] = STATE(9),
     [ts_builtin_sym_end] = ACTIONS(3),
     [sym_plugin] = ACTIONS(5),
   },
@@ -157,31 +161,41 @@ static const uint16_t ts_small_parse_table[] = {
     STATE(3), 1,
       aux_sym_plugin_list_repeat1,
   [10] = 3,
-    ACTIONS(9), 1,
-      anon_sym_COMMA,
     ACTIONS(11), 1,
       ts_builtin_sym_end,
+    ACTIONS(13), 1,
+      anon_sym_COMMA,
     STATE(4), 1,
       aux_sym_plugin_list_repeat1,
   [20] = 3,
-    ACTIONS(13), 1,
-      ts_builtin_sym_end,
     ACTIONS(15), 1,
+      ts_builtin_sym_end,
+    ACTIONS(17), 1,
       anon_sym_COMMA,
     STATE(4), 1,
       aux_sym_plugin_list_repeat1,
-  [30] = 1,
-    ACTIONS(13), 2,
+  [30] = 2,
+    ACTIONS(11), 1,
+      ts_builtin_sym_end,
+    ACTIONS(20), 1,
+      sym_plugin,
+  [37] = 1,
+    ACTIONS(15), 2,
       ts_builtin_sym_end,
       anon_sym_COMMA,
-  [35] = 1,
-    ACTIONS(18), 1,
-      ts_builtin_sym_end,
-  [39] = 1,
+  [42] = 2,
     ACTIONS(20), 1,
-      ts_builtin_sym_end,
-  [43] = 1,
+      sym_plugin,
     ACTIONS(22), 1,
+      ts_builtin_sym_end,
+  [49] = 1,
+    ACTIONS(24), 1,
+      ts_builtin_sym_end,
+  [53] = 1,
+    ACTIONS(26), 1,
+      ts_builtin_sym_end,
+  [57] = 1,
+    ACTIONS(20), 1,
       sym_plugin,
 };
 
@@ -190,9 +204,11 @@ static const uint32_t ts_small_parse_table_map[] = {
   [SMALL_STATE(3)] = 10,
   [SMALL_STATE(4)] = 20,
   [SMALL_STATE(5)] = 30,
-  [SMALL_STATE(6)] = 35,
-  [SMALL_STATE(7)] = 39,
-  [SMALL_STATE(8)] = 43,
+  [SMALL_STATE(6)] = 37,
+  [SMALL_STATE(7)] = 42,
+  [SMALL_STATE(8)] = 49,
+  [SMALL_STATE(9)] = 53,
+  [SMALL_STATE(10)] = 57,
 };
 
 static const TSParseActionEntry ts_parse_actions[] = {
@@ -201,13 +217,15 @@ static const TSParseActionEntry ts_parse_actions[] = {
   [3] = {.entry = {.count = 1, .reusable = true}}, REDUCE(sym_source_file, 0),
   [5] = {.entry = {.count = 1, .reusable = true}}, SHIFT(2),
   [7] = {.entry = {.count = 1, .reusable = true}}, REDUCE(sym_plugin_list, 1),
-  [9] = {.entry = {.count = 1, .reusable = true}}, SHIFT(8),
+  [9] = {.entry = {.count = 1, .reusable = true}}, SHIFT(5),
   [11] = {.entry = {.count = 1, .reusable = true}}, REDUCE(sym_plugin_list, 2),
-  [13] = {.entry = {.count = 1, .reusable = true}}, REDUCE(aux_sym_plugin_list_repeat1, 2),
-  [15] = {.entry = {.count = 2, .reusable = true}}, REDUCE(aux_sym_plugin_list_repeat1, 2), SHIFT_REPEAT(8),
-  [18] = {.entry = {.count = 1, .reusable = true}},  ACCEPT_INPUT(),
-  [20] = {.entry = {.count = 1, .reusable = true}}, REDUCE(sym_source_file, 1),
-  [22] = {.entry = {.count = 1, .reusable = true}}, SHIFT(5),
+  [13] = {.entry = {.count = 1, .reusable = true}}, SHIFT(7),
+  [15] = {.entry = {.count = 1, .reusable = true}}, REDUCE(aux_sym_plugin_list_repeat1, 2),
+  [17] = {.entry = {.count = 2, .reusable = true}}, REDUCE(aux_sym_plugin_list_repeat1, 2), SHIFT_REPEAT(10),
+  [20] = {.entry = {.count = 1, .reusable = true}}, SHIFT(6),
+  [22] = {.entry = {.count = 1, .reusable = true}}, REDUCE(sym_plugin_list, 3),
+  [24] = {.entry = {.count = 1, .reusable = true}},  ACCEPT_INPUT(),
+  [26] = {.entry = {.count = 1, .reusable = true}}, REDUCE(sym_source_file, 1),
 };
 
 #ifdef __cplusplus

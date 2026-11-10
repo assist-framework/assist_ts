@@ -110,6 +110,10 @@
           {
             "type": "identifier",
             "named": true
+          },
+          {
+            "type": "sofa_route",
+            "named": true
           }
         ]
       },
@@ -135,6 +139,10 @@
         "types": [
           {
             "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "sofa_route",
             "named": true
           }
         ]
@@ -162,6 +170,10 @@
           {
             "type": "identifier",
             "named": true
+          },
+          {
+            "type": "sofa_route",
+            "named": true
           }
         ]
       },
@@ -187,6 +199,10 @@
         "types": [
           {
             "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "sofa_route",
             "named": true
           }
         ]
@@ -298,10 +314,6 @@
           "named": true
         },
         {
-          "type": "comment",
-          "named": true
-        },
-        {
           "type": "newline",
           "named": true
         }
@@ -352,10 +364,6 @@
           "named": true
         },
         {
-          "type": "comment",
-          "named": true
-        },
-        {
           "type": "newline",
           "named": true
         }
@@ -391,7 +399,6 @@
   {
     "type": "source_file",
     "named": true,
-    "root": true,
     "fields": {},
     "children": {
       "multiple": true,
@@ -528,6 +535,10 @@
   },
   {
     "type": "raw_content",
+    "named": true
+  },
+  {
+    "type": "sofa_route",
     "named": true
   },
   {
