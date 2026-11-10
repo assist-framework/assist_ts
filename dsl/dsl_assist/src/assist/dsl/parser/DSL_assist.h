@@ -7,6 +7,7 @@
 #include <cstring>
 #include <cctype>
 #include <vector>
+#include <unordered_set>
 #include <tree_sitter/api.h>
 #include <assist/core/ObjectFactory.h>
 #include <assist/dsl/BaseParser.h>
@@ -186,8 +187,73 @@ public:
         // children
         //----------------------------------------------------
 
+        // TS publishes SOFA Data routes AFTER the opaque @xml[] section.
+        // The AST stores the same exports on their original SOFA Data fields
+        // for the XML writer. Suppress only these mirrored XML markers on a
+        // temporary clone, never on the shared format-independent AST.
+        std::unordered_set<std::string> routeInputs, routeOutputs;
+        std::unordered_set<std::string> routeInputMux, routeOutputMux;
+        for (const auto& [name, route] : node->getAttributes()) {
+            if (!is_xml_route(name)) continue;
+            if (route->isInProxyExport()) routeInputs.insert(route->getInProxyExport());
+            if (route->isOutProxyExport()) routeOutputs.insert(route->getOutProxyExport());
+            if (route->isInMultiplexExport()) routeInputMux.insert(route->getInMultiplexExport());
+            if (route->isOutMultiplexExport()) routeOutputMux.insert(route->getOutMultiplexExport());
+        }
+
         for (const auto& section : node->getSections()) {
-            write_element(os,section.get(),indent+1);
+            if (section->getParser() != "xml" ||
+                (routeInputs.empty() && routeOutputs.empty() &&
+                 routeInputMux.empty() && routeOutputMux.empty())) {
+                write_element(os, section.get(), indent + 1);
+                continue;
+            }
+
+            auto xmlView = std::dynamic_pointer_cast<ast::AstSectionElement>(section->clone());
+            const auto suppressMirroredMarkers = [&](const auto& self, ast::AstElement* element) -> void {
+                if (auto* params = dynamic_cast<ast::AstParamContainer*>(element)) {
+                    std::vector<ast::AstAttribute::SPtr> empty;
+                    for (const auto& [_, attr] : params->getAttributes()) {
+                        bool stripped = false;
+                        if (attr->isInProxyExport() &&
+                            routeInputs.count(attr->getInProxyExport())) {
+                            attr->setInProxyExport("");
+                            stripped = true;
+                        }
+                        if (attr->isOutProxyExport() &&
+                            routeOutputs.count(attr->getOutProxyExport())) {
+                            attr->setOutProxyExport("");
+                            stripped = true;
+                        }
+                        if (attr->isInMultiplexExport() &&
+                            routeInputMux.count(attr->getInMultiplexExport())) {
+                            attr->setInMultiplexExport("");
+                            stripped = true;
+                        }
+                        if (attr->isOutMultiplexExport() &&
+                            routeOutputMux.count(attr->getOutMultiplexExport())) {
+                            attr->setOutMultiplexExport("");
+                            stripped = true;
+                        }
+                        if (stripped && !attr->hasValue() && !attr->hasConnection() &&
+                            !attr->isInProxyExport() && !attr->isOutProxyExport() &&
+                            !attr->isInMultiplexExport() && !attr->isOutMultiplexExport())
+                            empty.push_back(attr);
+                    }
+                    for (auto& attr : empty) {
+                        attr->setExcluded(true);
+                        params->addAttribute(attr);
+                    }
+                }
+                if (auto* nested = dynamic_cast<ast::AstNodeElement*>(element))
+                    for (const auto& sub : nested->getSections())
+                        self(self, sub.get());
+                if (auto* nested = dynamic_cast<ast::AstSectionElement*>(element))
+                    for (const auto& sub : nested->getChilds())
+                        self(self, sub.get());
+            };
+            suppressMirroredMarkers(suppressMirroredMarkers, xmlView.get());
+            write_element(os, xmlView.get(), indent + 1);
         }
 
         // Routes into @xml[] deliberately follow that opaque section.  This

@@ -7,6 +7,7 @@
 #include <assist/dsl/parser/DSL_assist.h>
 #include <assist/dsl/parser/SectionPreamble.h>
 #include <assist/ast/AstPluginState.h>
+#include <algorithm>
 
 extern "C" const TSLanguage *tree_sitter_grammar_section();
 
@@ -127,6 +128,17 @@ public:
         os << "@plugins:" << std::endl;
         plugins.write_dsl(os,elmt,indent);
 
+        // A legacy .ts source can contain the *whole* model as an @xml:
+        // document. On incremental save, the runtime graph is emitted as a
+        // native @assist: section and that old XML section is AST_RESTORED.
+        // Do not publish the entire model twice on the first migration.
+        const auto liveAssistModel = std::any_of(
+            root->getSections().begin(), root->getSections().end(),
+            [](const auto& section) {
+                return section && section->getStatus() != ast::AstElement::AST_RESTORED &&
+                    (section->getParser().empty() || section->getParser() == "assist");
+            });
+
         for (const auto& s : root->getSections()) {
             if (!s) continue;
             if (s->getSectionName() == ast::AstPluginState::ModelSectionName) continue;
@@ -138,14 +150,32 @@ public:
                 ? (s->getSectionName().empty() ? "assist" : s->getSectionName())
                 : s->getParser();
             if (parser == "plugins") continue; // already written above
-            if (parser != "assist" &&
-                GrammarParserRegistry::getParser(parser) == nullptr) {
+
+            if (parser == "xml" &&
+                s->getStatus() == ast::AstElement::AST_RESTORED &&
+                liveAssistModel && s->hasSourceText()) {
+                const auto& source = s->getSourceText();
+                const auto first = source.find_first_not_of(" \t\r\n");
+                if (first != std::string::npos &&
+                    source.compare(first, 5, "<?xml") == 0)
+                    continue; // replaced complete legacy model, not a fragment
+            }
+
+            auto registered = parser == "assist"
+                ? nullptr : GrammarParserRegistry::getParser(parser);
+            if (parser != "assist" && !registered) {
                 std::cerr << "[DSL Section] Cannot serialize section: parser '"
                           << parser << "' is not registered." << std::endl;
                 return false;
             }
             os << "@" << parser << ":" << std::endl;
-            if (!assist.write_dsl(os, s.get(), indent)) return false;
+            // A top-level XML section belongs to the XML writer, exactly as
+            // nested @xml[] belongs to that writer inside a SofaRoot.
+            if (parser == "assist") {
+                if (!assist.write_dsl(os, s.get(), indent)) return false;
+            } else if (!registered->write_dsl(os, s.get(), indent)) {
+                return false;
+            }
         }
 
         return true;
