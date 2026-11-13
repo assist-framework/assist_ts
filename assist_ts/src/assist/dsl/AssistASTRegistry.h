@@ -294,7 +294,7 @@ public:
         desc.className = type.classname;
         desc.templateName = type.templatename;
 
-        auto node = core::ObjectFactory::create(&desc);
+        auto node = core::ObjectFactoryBase::create(&desc, context.nodeContext);
         if (! node) {
             std::cerr << "[DSL] cannot create component " << type.classname << "<" << type.templatename << "> ==> not found in the factory" << std::endl;
             return NULL;
