@@ -684,7 +684,22 @@ private:
         section->addChild(comment);
     }
 
-    void parseNewline(const char * ,TSNode ,ast::AstSectionElement * section) {
+    void parseNewline(const char * source,TSNode node,ast::AstSectionElement * section) {
+        // Comment serialization already terminates the line. Only retain
+        // independent blank lines, not the comment token's own terminator.
+        const auto end = ts_node_start_byte(node);
+        auto start = end;
+        while (start && source[start - 1] != '\n') --start;
+        while (start < end && (source[start] == ' ' || source[start] == '\t')) ++start;
+        if (start < end && (source[start] == '#' ||
+            (source[start] == '/' && start + 1 < end && source[start + 1] == '/')))
+        {
+            // Some generated grammars group consecutive line endings in one token.
+            unsigned endings = 0;
+            for (auto i = end; i < ts_node_end_byte(node); ++i)
+                if (source[i] == '\n') ++endings;
+            if (endings <= 1) return;
+        }
         auto newline = ast::AstNewLineElement::create();
         section->addChild(newline);
     }
