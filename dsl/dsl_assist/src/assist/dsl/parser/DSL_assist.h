@@ -292,12 +292,34 @@ public:
             std::cerr << "[Assist DSL] No parser for section '" << section->getParser() << "'" << std::endl;
             return false;
         } else {
-            bool previous_newline = false;
+            bool have_content = false;
+            bool previous_comment = false;
+            unsigned trailing_newlines = 0;
             for (const auto& child : section->getChilds()) {
                 const bool is_newline = child->is<ast::AstNewLineElement>() != nullptr;
-                if (is_newline && previous_newline) continue;
-                write_element(os,child.get(),indent);
-                previous_newline = is_newline;
+                const bool is_comment = child->is<ast::AstCommentElement>() != nullptr;
+                // Consecutive comments form one block. Separate all other
+                // content blocks, accounting for separators already emitted
+                // by a nested node or explicitly retained in the AST.
+                if (is_newline && trailing_newlines >= (have_content ? 2u : 1u)) continue;
+                if (!is_newline && have_content &&
+                    !(previous_comment && is_comment) && trailing_newlines < 2) {
+                    os << '\n';
+                    ++trailing_newlines;
+                }
+                std::ostringstream element;
+                if (is_newline) element << '\n';
+                else write_element(element, child.get(), indent);
+                const auto text = element.str();
+                os << text;
+                for (char c : text) {
+                    if (c == '\n') ++trailing_newlines;
+                    else if (c != ' ' && c != '\t' && c != '\r') trailing_newlines = 0;
+                }
+                if (!is_newline) {
+                    have_content = true;
+                    previous_comment = is_comment;
+                }
             }
         }
 
