@@ -14,6 +14,7 @@ namespace assist::dsl {
  */
 class DSL_plugins : public BaseDSLParser {
 public:
+    explicit DSL_plugins(bool loadPlugins = true) : m_loadPlugins(loadPlugins) {}
 
     virtual ~DSL_plugins() {}
 
@@ -83,13 +84,15 @@ public:
             TSNode child = ts_node_named_child(node, i);
             const std::string plugin = text(section->getSourceText(),child);
             ast::AstPluginState::addModelPlugin(section, plugin);
-            if (!ast::AstPluginState::loadPlugin(plugin))
+            if (m_loadPlugins && !ast::AstPluginState::loadPlugin(plugin))
                 res = false;
         }
         return res;
     }
 
 
+private:
+    bool m_loadPlugins = true;
 };
 
 }
