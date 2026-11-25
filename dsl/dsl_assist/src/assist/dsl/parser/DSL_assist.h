@@ -7,6 +7,7 @@
 #include <cstring>
 #include <cctype>
 #include <vector>
+#include <utility>
 #include <unordered_set>
 #include <tree_sitter/api.h>
 #include <assist/core/ObjectFactory.h>
@@ -58,6 +59,14 @@ public:
         const auto is_xml_route = [](const std::string& name) {
             return !name.empty() && name.front() == '/';
         };
+        // AstParamContainer stores attributes in an unordered map. Serialize
+        // them canonically so a load/save cycle cannot reshuffle live links.
+        std::vector<std::pair<std::string, ast::AstAttribute::SPtr>> orderedAttributes;
+        orderedAttributes.reserve(node->getAttributes().size());
+        for (const auto& [name, value] : node->getAttributes())
+            orderedAttributes.emplace_back(name, value);
+        std::sort(orderedAttributes.begin(), orderedAttributes.end(),
+                  [](const auto& lhs, const auto& rhs) { return lhs.first < rhs.first; });
         auto attr = node->getAttribute("name");
         if (attr == NULL) os << "Unnamed ";
         else os << attr->getValue();
@@ -80,7 +89,7 @@ public:
         // values
         //----------------------------------------------------
 
-        for (const auto& [name, attr] : node->getAttributes())
+        for (const auto& [name, attr] : orderedAttributes)
         {
             if (!attr->hasValue()) continue;
             if (attr->getName() == "name") continue;
@@ -98,7 +107,7 @@ public:
         // connections
         //----------------------------------------------------
 
-        for (const auto& [name, attr] : node->getAttributes())
+        for (const auto& [name, attr] : orderedAttributes)
         {
             for (const auto& c : attr->getConnectionPaths())
             {
@@ -127,7 +136,7 @@ public:
         // proxy in
         //----------------------------------------------------
 
-        for (const auto& [name, attr] : node->getAttributes())
+        for (const auto& [name, attr] : orderedAttributes)
         {
             if (!attr->isInProxyExport() || is_xml_route(name))
                 continue;
@@ -142,7 +151,7 @@ public:
         // proxy out
         //----------------------------------------------------
 
-        for (const auto& [name, attr] : node->getAttributes())
+        for (const auto& [name, attr] : orderedAttributes)
         {
             if (!attr->isOutProxyExport() || is_xml_route(name))
                 continue;
@@ -157,7 +166,7 @@ public:
         // multiplex in
         //----------------------------------------------------
 
-        for (const auto& [name, attr] : node->getAttributes())
+        for (const auto& [name, attr] : orderedAttributes)
         {
             if (!attr->isInMultiplexExport() || is_xml_route(name))
                 continue;
@@ -172,7 +181,7 @@ public:
         // multiplex out
         //----------------------------------------------------
 
-        for (const auto& [name, attr] : node->getAttributes())
+        for (const auto& [name, attr] : orderedAttributes)
         {
             if (!attr->isOutMultiplexExport() || is_xml_route(name))
                 continue;
@@ -193,7 +202,7 @@ public:
         // temporary clone, never on the shared format-independent AST.
         std::unordered_set<std::string> routeInputs, routeOutputs;
         std::unordered_set<std::string> routeInputMux, routeOutputMux;
-        for (const auto& [name, route] : node->getAttributes()) {
+        for (const auto& [name, route] : orderedAttributes) {
             if (!is_xml_route(name)) continue;
             if (route->isInProxyExport()) routeInputs.insert(route->getInProxyExport());
             if (route->isOutProxyExport()) routeOutputs.insert(route->getOutProxyExport());
@@ -259,22 +268,22 @@ public:
         // Routes into @xml[] deliberately follow that opaque section.  This
         // keeps the public SofaRoot interface visually separate from XML and
         // lets the same AST attribute name round-trip as ./Node/Object.data.
-        for (const auto& [name, attr] : node->getAttributes()) {
+        for (const auto& [name, attr] : orderedAttributes) {
             if (!is_xml_route(name) || !attr->isInProxyExport()) continue;
             write_indent_and_comment(os, indent + 1, attr->getStatus());
             os << "." << name << " < " << attr->getInProxyExport() << "\n";
         }
-        for (const auto& [name, attr] : node->getAttributes()) {
+        for (const auto& [name, attr] : orderedAttributes) {
             if (!is_xml_route(name) || !attr->isOutProxyExport()) continue;
             write_indent_and_comment(os, indent + 1, attr->getStatus());
             os << "." << name << " > " << attr->getOutProxyExport() << "\n";
         }
-        for (const auto& [name, attr] : node->getAttributes()) {
+        for (const auto& [name, attr] : orderedAttributes) {
             if (!is_xml_route(name) || !attr->isInMultiplexExport()) continue;
             write_indent_and_comment(os, indent + 1, attr->getStatus());
             os << "." << name << " { " << attr->getInMultiplexExport() << "\n";
         }
-        for (const auto& [name, attr] : node->getAttributes()) {
+        for (const auto& [name, attr] : orderedAttributes) {
             if (!is_xml_route(name) || !attr->isOutMultiplexExport()) continue;
             write_indent_and_comment(os, indent + 1, attr->getStatus());
             os << "." << name << " } " << attr->getOutMultiplexExport() << "\n";
