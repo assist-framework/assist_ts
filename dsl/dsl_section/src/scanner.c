@@ -20,36 +20,6 @@ static void advance(TSLexer *lexer, bool skip)
     lexer->advance(lexer, skip);
 }
 
-
-__attribute__((unused)) static bool is_section_start(TSLexer *lexer)
-{
-    // doit être au début de ligne
-    if (lexer->get_column(lexer) != 0)
-        return false;
-
-    if (lexer->lookahead != '@')
-        return false;
-
-    advance(lexer, true);
-
-    // @ suivi d'un identifiant
-    if (!isalpha(lexer->lookahead) &&
-        lexer->lookahead != '_')
-    {
-        return false;
-    }
-
-    while (isalnum(lexer->lookahead) ||
-           lexer->lookahead == '_')
-    {
-        advance(lexer, true);
-    }
-
-    // il faut un :
-    return lexer->lookahead == ':';
-}
-
-
 bool tree_sitter_grammar_section_external_scanner_scan(
     void *payload,
     TSLexer *lexer,
