@@ -1,11 +1,10 @@
 # Assist Tree-sitter
 
-Assist Tree-sitter provides parsing infrastructure for textual ASSIST languages. It connects Tree-sitter grammars to the AST and source-aware tools used to load, inspect and edit scenes.
+Assist Tree-sitter provides source-aware parsing for ASSIST languages and connects textual files to the persistent AST model.
 
-The package contains the reusable `assist_ts` integration layer and DSL modules for ASSIST scenes, plugin declarations and scripts. Use it when a tool needs incremental parsing, syntax-aware navigation or reliable conversion between source text and ASSIST structures.
+## Modules
 
-This is infrastructure for applications and language tooling; scene authors normally use it indirectly through Assist GUI or a supported textual scene format.
+- **`assist_ts`** contains the reusable Tree-sitter and AST integration.
+- **`dsl`** groups grammars for scenes, plugin declarations and scripts.
 
-## License
-
-This public ASSIST module is distributed under the MIT License.
+Applications normally use this package indirectly when they load, edit or navigate a supported textual format.
