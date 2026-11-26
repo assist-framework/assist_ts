@@ -19,6 +19,7 @@ bool parse_bracket(TSLexer *lexer,const bool *valid_symbols) {
 
     unsigned depth = 1;
     bool line_comment = false;
+    bool xml_comment = false;
     char quote = 0;
     bool escaped = false;
 
@@ -26,6 +27,22 @@ bool parse_bracket(TSLexer *lexer,const bool *valid_symbols) {
 
     while (!lexer->eof(lexer)) {
         const char c = lexer->lookahead;
+
+        if (xml_comment) {
+            if (c == '-') {
+                lexer->advance(lexer, false);
+                if (lexer->lookahead == '-') {
+                    lexer->advance(lexer, false);
+                    if (lexer->lookahead == '>') {
+                        xml_comment = false;
+                        lexer->advance(lexer, false);
+                    }
+                }
+                continue;
+            }
+            lexer->advance(lexer, false);
+            continue;
+        }
 
         if (line_comment) {
             if (c == '\n' || c == '\r') line_comment = false;
@@ -54,6 +71,23 @@ bool parse_bracket(TSLexer *lexer,const bool *valid_symbols) {
         if (c == '#') {
             line_comment = true;
             lexer->advance(lexer, false);
+            continue;
+        }
+
+        if (c == '<') {
+            // XML comments are opaque raw content. In particular, quotes and
+            // brackets in their prose must not change the @xml[...] nesting.
+            lexer->advance(lexer, false);
+            if (lexer->lookahead == '!') {
+                lexer->advance(lexer, false);
+                if (lexer->lookahead == '-') {
+                    lexer->advance(lexer, false);
+                    if (lexer->lookahead == '-') {
+                        xml_comment = true;
+                        lexer->advance(lexer, false);
+                    }
+                }
+            }
             continue;
         }
 
